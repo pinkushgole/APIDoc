@@ -1,0 +1,122 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API-DOC</title>
+</head>
+
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #F6F6F6;">
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" width="100%"
+        style="max-width: 600px; margin: 0 auto; background-color: #FFFFFF;">
+        <!-- UPDATED HEADER SECTION WITH LOGO IMAGE -->
+        <tr>
+            <td style="padding: 0;">
+                <img src="{{base_url}}/static/user/emailcover.png" alt="Profile Image"
+                    style="width: 100%; height: 10%;">
+            </td>
+        </tr>
+        <!-- CONGRATULATIONS SECTION -->
+        <tr>
+            <td style="padding: 30px 20px; background-color: #F9F9F9;">
+                <h2 style="color: #333333; font-size: 22px; margin: 0 0 15px 0;">Dear {{user}}!</h2>
+                <p style="color: #333333; font-size: 16px; line-height: 24px; margin: 0 0 15px 0;">
+                    Welcome! To complete your Login, please use the OTP below to verify your login:
+                </p>
+            </td>
+        </tr>
+        <!-- OTP SECTION -->
+        <tr>
+            <td style="padding: 30px 20px; text-align: center;">
+                <h2 style="color: #333333; font-size: 20px; margin: 0 0 20px 0;">Your Verification Code</h2>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
+                    <tr>
+                        <td
+                            style="background-color: #F0F0F0; border-radius: 8px; padding: 15px 40px; text-align: center;">
+                            <p
+                                style="font-size: 28px; font-weight: bold; letter-spacing: 5px; margin: 0; color: #333333;">
+                                {{OTP}}</p>
+                        </td>
+                    </tr>
+                </table>
+                <p style="color: #666666; font-size: 14px; margin: 15px 0 0 0;">This OTP is valid for 24 hours. Do not
+                    share it with anyone for security reasons.</p>
+            </td>
+        </tr>
+        <!-- VISION SECTION WITH UPDATED CONTENT -->
+        <tr>
+            <td style="padding: 30px 20px; text-align: center; background-color: #FFFFFF;">
+                <h2 style="color: #FF6605; font-size: 22px; margin: 0 0 20px 0; font-weight: bold;">API-DOC</h2>
+                <p style="color: #333333; font-size: 16px; line-height: 26px; margin: 0 0 25px 0; text-align: left;">
+                    This API Documentation tool allows developers to easily create, document, and test APIs
+                    through a clean and interactive interface.
+                </p>
+                <div
+                    style="background-color: #F9F9F9; padding: 20px; border-left: 4px solid #FF6605; margin-bottom: 25px; text-align: left;">
+                    <p style="color: #333333; font-size: 16px; line-height: 26px; margin: 0 0 10px 0;">
+                        <b>Where others write code, we help you build clear and reliable APIs.</b>
+                    </p>
+                    <p style="color: #333333; font-size: 16px; line-height: 26px; margin: 0 0 10px 0;">
+                        <b>Where others guess integrations, we provide structured API documentation.</b>
+                    </p>
+                    <p style="color: #333333; font-size: 16px; line-height: 26px; margin: 0;">
+                        <b>And yes — we help you design, document, and test APIs with confidence.</b>
+                    </p>
+                </div>
+                <p
+                    style="color: #333333; font-size: 16px; line-height: 26px; margin: 0; font-style: italic; text-align: center;">
+                    Welcome to our API Documentation platform — where APIs are clearly defined, easy to test,
+                    and ready to integrate.
+                </p>
+            </td>
+        </tr>
+        <!-- CTA SECTION -->
+        <tr>
+            <td style="padding: 20px 20px 30px 20px; text-align: center;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                    <tr>
+                        <td style="padding: 10px;">
+                            <a href="https://meinstein.ai/"
+                                style="background-color: #FF6605; border-radius: 50px; color: #FFFFFF; display: inline-block; font-size: 16px; font-weight: bold; padding: 12px 30px; text-decoration: none; text-align: center; width: 80%;">Visit
+                                Our Website</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <!-- <td style="padding: 10px;">
+                            <a href="https://apps.apple.com/in/app/meinstein-ai/id6446581528"
+                                style="background-color: #333333; border-radius: 50px; color: #FFFFFF; display: inline-block; font-size: 16px; font-weight: bold; padding: 12px 30px; text-decoration: none; text-align: center; width: 80%;">Download
+                                on App Store</a>
+                        </td> -->
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <!-- support team SECTION -->
+        <tr>
+            <td style="padding: 30px 20px;text-align: center;">
+                <p style="color: #333333; font-size: 16px; line-height: 24px; margin: 0 0 15px 0;">
+                    Facing an issue? Get quick help from our support team.
+                </p>
+                <p style="color: #FF6605; font-size: 16px; line-height: 24px; margin: 0 0 15px 0;">
+                    {{support_email}}
+                </p>
+                <p style="color: #333333; font-size: 16px; line-height: 24px; margin: 0;">
+                    We’re available 24/7 to assist you
+                </p>
+            </td>
+        </tr>
+        <!-- FOOTER -->
+        <tr>
+            <td style="padding: 20px; background-color: #333333; color: #FFFFFF; text-align: center;">
+                <p style="margin: 0 0 10px 0; font-size: 14px;">© 2025 API DOC. All rights reserved.</p>
+                <!-- <p style="margin: 0; font-size: 12px; color: #AAAAAA;">Your data. Your AI. Your rewards.</p> -->
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

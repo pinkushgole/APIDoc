@@ -1,0 +1,123 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5>Update Project</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <div class="card">
+                    <div class="card-body">
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Project Name <span class="text-danger">*</span></label>
+                                    <input type="text"
+                                           name="project_name"
+                                           value="{{ project.project_name }}"
+                                           class="form-control"
+                                           placeholder="Enter Project Name"
+                                           required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Worksapce <span class="text-danger">*</span></label>
+                                    <select name="work_space_id" class="form-control" required disabled>
+                                        <option value="{{ project.work_space.id }}" selected>{{ project.work_space.name }}</option>
+                                    </select>
+                                    <small class="text-muted">Workspace cannot be changed.</small>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Visibility</label>
+                                    <select name="visibility" class="form-control">
+                                        <option value="Public" {% if project.visibility == "Public" %}selected{% endif %}>Public</option>
+                                        <option value="Private" {% if project.visibility == "Private" %}selected{% endif %}>Private</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Project Mode</label>
+                                    <select name="project_mode" class="form-control">
+                                        <option value="PRODUCTION" {% if project.project_mode == "PRODUCTION" %}selected{% endif %}>Production</option>
+                                        <option value="UAT" {% if project.project_mode == "UAT" %}selected{% endif %}>UAT</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Base URL <span class="text-danger">*</span></label>
+                                    <input type="url"
+                                           name="base_url"
+                                           value="{{ project.base_url|default_if_none:"" }}"
+                                           class="form-control"
+                                           placeholder="https://api.example.com"
+                                           required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">UAT URL</label>
+                                    <input type="url"
+                                           name="uat_url"
+                                           value="{{ project.uat_url|default_if_none:"" }}"
+                                           class="form-control"
+                                           placeholder="https://uat-api.example.com">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea name="description"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Project Description">{{ project.description }}</textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+
+                                <a href="{% url 'list_project_page' %}"
+                                   class="btn btn-secondary">
+                                   Back
+                                </a>
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Update Project
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} mt-3">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

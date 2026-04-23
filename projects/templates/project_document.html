@@ -1,0 +1,199 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+
+    <!-- HEADER -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+
+   <div class="d-flex align-items-center gap-2">
+    <h4 class="mb-0">{{ project.project_name }} Documentation</h4>
+
+    {% if is_shared %}
+        <span class="badge bg-warning text-dark">
+            Shared
+        </span>
+    {% endif %}
+</div>
+
+     <div>
+        <button onclick="history.back()" class="btn btn-secondary btn-sm me-2">
+            ← Back
+        </button>
+
+        <!-- PDF Button -->
+        <a href="{% url 'project_doc_pdf' project.id %}" 
+           class="btn btn-danger btn-sm" target="_blank">
+            📄 Export PDF
+        </a>
+    </div>
+
+</div>
+    <div class="main-content">
+
+        <!-- Base URLs -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h6>{{ project.description }}</h6>
+                <hr>
+                <h6>Base URLs</h6>
+                <p><strong>Production:</strong> {{ project.base_url }}</p>
+                <p><strong>UAT:</strong> {{ project.uat_url }}</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+    <div class="card-body">
+
+        <h6>🔐 Authentication & Headers</h6>
+
+        <!-- Tokens -->
+        {% if project_tokens %}
+        <div class="mb-3">
+            <strong>Tokens:</strong>
+            <ul>
+                {% for token in project_tokens %}
+                <li>
+                    {{ token.token_type }} :
+                    <code>{{ token.token }}</code>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Headers -->
+        {% if project_headers %}
+        <div>
+            <strong>Headers:</strong>
+            <ul>
+                {% for header in project_headers %}
+                <li>
+                    {{ header.key }} :
+                    <code>{{ header.value }}</code>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+        <!-- MODULES -->
+        {% for module in modules %}
+        <div class="card mb-4 shadow-sm">
+
+            <!-- Module Header -->
+           <div class="card-header bg-light d-flex justify-content-between align-items-center">
+
+            <div>
+                <h5 class="mb-0">
+                    {{ module.module_name }}
+                </h5>
+                <small class="text-muted">{{ module.description }}</small>
+            </div>
+
+            <!-- API Count Badge -->
+            <span class="badge bg-success">
+                {{ module.api_count }} APIs
+            </span>
+
+        </div>
+
+            <div class="card-body">
+
+                {% for api in module.apis.all %}
+                <div class="border rounded p-3 mb-4">
+
+                    <!-- API Title -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">{{ api.api_name }}</h6>
+
+                        <span class="badge 
+                            {% if api.method == 'GET' %}bg-success
+                            {% elif api.method == 'POST' %}bg-primary
+                            {% elif api.method == 'PUT' %}bg-warning
+                            {% elif api.method == 'DELETE' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {{ api.method }}
+                        </span>
+                    </div>
+
+                    <!-- Endpoint -->
+                    <p>
+                        <strong>Endpoint:</strong> 
+                        <code>{{ api.endpoint }}</code>
+                    </p>
+
+                    <!-- Description -->
+                    <p class="text-muted">
+                        {{ api.description|default:"No description" }}
+                    </p>
+
+                    <!-- Request Type -->
+                    <p><strong>Request Type:</strong> {{ api.request_type }}</p>
+
+                    <!-- Headers -->
+                    {% if api.headers.all %}
+                    <div class="mb-2">
+                        <strong>Headers:</strong>
+                        <ul>
+                            {% for header in api.headers.all %}
+                            <li>{{ header.key }} : {{ header.value }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- Query Params -->
+                    {% if api.query_parameters %}
+                    <div class="mb-2">
+                        <strong>Query Params:</strong>
+                        <pre>{{ api.query_parameters }}</pre>
+                    </div>
+                    {% endif %}
+
+                    <!-- Body -->
+                    {% if api.body %}
+                    <div class="mb-2">
+                        <strong>Request Body:</strong>
+                        <pre>{{ api.body }}</pre>
+                    </div>
+                    {% endif %}
+
+                    <!-- Success Response -->
+                    {% if api.sucessess_response %}
+                    <div class="mb-2">
+                        <strong>Success Response:</strong>
+                        <pre>{{ api.sucessess_response }}</pre>
+                    </div>
+                    {% endif %}
+
+                    <!-- Error Response -->
+                    {% if api.error_response %}
+                    <div class="mb-2">
+                        <strong>Error Response:</strong>
+                        <pre>{{ api.error_response }}</pre>
+                    </div>
+                    {% endif %}
+
+                    <!-- Status -->
+                    <div class="mt-2">
+                        <span class="badge bg-info">Status: {{ api.status_code }}</span>
+                        <span class="badge bg-dark">Response Time: {{ api.avg_response_time }} ms</span>
+                    </div>
+
+                </div>
+                {% empty %}
+                <p class="text-muted">No APIs in this module</p>
+                {% endfor %}
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No Modules Found</p>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5 class="m-b-10">Pricing Plans</h5>
+            </div>
+            <ul class="breadcrumb">
+                <li class="breadcrumb-item">Payment</li>
+                <li class="breadcrumb-item">Price List</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row pt-4">
+            <div class="col-12 text-center mb-5">
+                <h2 class="fw-bold">Simple, transparent pricing</h2>
+                <p class="text-muted fs-5">Choose the plan that's right for your API documentation needs.</p>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <!-- Free Plan -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100 position-relative rounded-4 transition-all hover-lift">
+                    <div class="card-body p-5">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="mb-0 fw-bold">Base</h4>
+                            <span class="badge bg-soft-secondary text-secondary rounded-pill px-3 py-2">Free</span>
+                        </div>
+                        <div class="mb-4">
+                            <span class="display-5 fw-bold">$0</span>
+                            <span class="text-muted">/month</span>
+                        </div>
+                        <p class="text-muted mb-4">Perfect for getting started and personal projects.</p>
+                        
+                        <ul class="list-unstyled mb-5">
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-success me-2 fs-5"></i>
+                                <span>1 Project</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-success me-2 fs-5"></i>
+                                <span>Up to 10 APIs</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-success me-2 fs-5"></i>
+                                <span>Basic Analytics</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center text-muted">
+                                <i class="feather-x me-2 fs-5"></i>
+                                <span>Custom Domains</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 p-5 pt-0">
+                        <button class="btn btn-outline-primary w-100 rounded-pill py-2 fw-semibold">Current Plan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upgrade Plan -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card border-primary shadow h-100 position-relative rounded-4 transition-all hover-lift" style="transform: scale(1.05); z-index: 1;">
+                    <div class="position-absolute top-0 start-50 translate-middle badge bg-primary rounded-pill px-3 py-2" style="font-size: 0.8rem;">Most Popular</div>
+                    <div class="card-body p-5">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="mb-0 fw-bold text-primary">Upgrade</h4>
+                        </div>
+                        <div class="mb-4">
+                            <span class="display-5 fw-bold text-primary">$10</span>
+                            <span class="text-muted">/month</span>
+                        </div>
+                        <p class="text-muted mb-4">For growing teams and active development.</p>
+                        
+                        <ul class="list-unstyled mb-5">
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-primary me-2 fs-5"></i>
+                                <span>5 Projects</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-primary me-2 fs-5"></i>
+                                <span>Unlimited APIs</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-primary me-2 fs-5"></i>
+                                <span>Advanced Analytics</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-primary me-2 fs-5"></i>
+                                <span>Custom Domains</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 p-5 pt-0">
+                        <button class="btn btn-primary w-100 rounded-pill py-2 fw-semibold shadow-sm">Upgrade Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pro Plan -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100 position-relative rounded-4 transition-all hover-lift">
+                    <div class="card-body p-5">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="mb-0 fw-bold">Pro</h4>
+                            <span class="badge bg-soft-warning text-warning rounded-pill px-3 py-2">Premium</span>
+                        </div>
+                        <div class="mb-4">
+                            <span class="display-5 fw-bold">$15</span>
+                            <span class="text-muted">/month</span>
+                        </div>
+                        <p class="text-muted mb-4">For enterprises and high-volume usage.</p>
+                        
+                        <ul class="list-unstyled mb-5">
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-success me-2 fs-5"></i>
+                                <span>Unlimited Projects</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-success me-2 fs-5"></i>
+                                <span>Unlimited APIs</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-success me-2 fs-5"></i>
+                                <span>Custom Integrations</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="feather-check text-success me-2 fs-5"></i>
+                                <span>24/7 Priority Support</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 p-5 pt-0">
+                        <button class="btn btn-outline-dark w-100 rounded-pill py-2 fw-semibold">Contact Sales</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+</style>
+{% endblock %}

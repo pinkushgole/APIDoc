@@ -1,0 +1,237 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5>Create API</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <!-- BASIC -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>API Name *</label>
+                                    <input type="text" name="api_name" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Endpoint *</label>
+                                    <input type="text" name="endpoint" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <!-- PROJECT + MODULE -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Project *</label>
+                                    <select name="project_id" id="projectSelect" class="form-control">
+                                        <option value="">Select Project</option>
+                                        {% for proj in projects %}
+                                        <option value="{{ proj.id }}">{{ proj.project_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Module *</label>
+                                    <select name="module_id" id="moduleSelect" class="form-control">
+                                        <option value="">Select Module</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- METHOD + MODE -->
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Method</label>
+                                    <select name="method" class="form-control">
+                                        {% for key, value in methods %}
+                                        <option value="{{ key }}">{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label>API Mode</label>
+                                    <select name="api_mode" class="form-control">
+                                        {% for key, value in api_modes %}
+                                        <option value="{{ key }}">{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label>Status Code</label>
+                                    <select name="status_code" class="form-control">
+                                        {% for key, value in status_codes %}
+                                        <option value="{{ key }}">{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- REQUEST/RESPONSE -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Request Type</label>
+                                    <select name="request_type" class="form-control">
+                                        {% for key, value in request_types %}
+                                        <option value="{{ key }}">{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Response Type</label>
+                                    <select name="response_type" class="form-control">
+                                        {% for key, value in response_types %}
+                                        <option value="{{ key }}">{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- SWITCHES -->
+                            <div class="row">
+                                <div class="col-md-2 form-check form-switch">
+                                    <input type="checkbox" name="is_active" class="form-check-input" checked>
+                                    <label>Active</label>
+                                </div>
+
+                                <div class="col-md-2 form-check form-switch">
+                                    <input type="checkbox" name="is_query_parameters" class="form-check-input">
+                                    <label>Query Params</label>
+                                </div>
+
+                                <div class="col-md-2 form-check form-switch">
+                                    <input type="checkbox" name="is_body" class="form-check-input">
+                                    <label>Body</label>
+                                </div>
+
+                                <div class="col-md-3 form-check form-switch">
+                                    <input type="checkbox" name="is_token_required" class="form-check-input">
+                                    <label>Token Required</label>
+                                </div>
+
+                                <!-- 🔥 NEW -->
+                                <div class="col-md-3 form-check form-switch">
+                                    <input type="checkbox" name="is_header_required" class="form-check-input">
+                                    <label>Header Required</label>
+                                </div>
+                            </div>
+
+                            <!-- JSON -->
+                            <div class="row mt-3">
+                                <div class="col-md-6 mb-3">
+                                    <label>Query Parameters (JSON)</label>
+                                    <textarea name="query_parameters" class="form-control" rows="3"></textarea>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Body (JSON)</label>
+                                    <textarea name="body" class="form-control" rows="3"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- HEADERS + TOKENS (DYNAMIC) -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Headers</label>
+                                    <select name="headers" id="headerSelect" multiple class="form-control">
+                                        <option>Select Project First</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Tokens</label>
+                                    <select name="tokens" id="tokenSelect" multiple class="form-control">
+                                        <option>Select Project First</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- RESPONSE JSON -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Success Response</label>
+                                    <textarea name="sucessess_response" class="form-control"></textarea>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Error Response</label>
+                                    <textarea name="error_response" class="form-control"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- DESCRIPTION -->
+                            <div class="mb-3">
+                                <label>Description</label>
+                                <textarea name="description" class="form-control"></textarea>
+                            </div>
+
+                            <!-- BUTTONS -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{% url 'global_api_list_page' %}" class="btn btn-secondary">Back</a>
+                                <button type="submit" class="btn btn-primary">Create API</button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔥 FULL DYNAMIC SCRIPT -->
+<script>
+document.getElementById("projectSelect").addEventListener("change", function () {
+    let id = this.value;
+
+    let moduleSelect = document.getElementById("moduleSelect");
+    let headerSelect = document.getElementById("headerSelect");
+    let tokenSelect = document.getElementById("tokenSelect");
+
+    moduleSelect.innerHTML = "<option>Loading...</option>";
+    headerSelect.innerHTML = "<option>Loading...</option>";
+    tokenSelect.innerHTML = "<option>Loading...</option>";
+
+    // modules
+    fetch(`/apis/module/${id}`)
+        .then(res => res.json())
+        .then(data => {
+            moduleSelect.innerHTML = "<option>Select Module</option>";
+            data.data.forEach(m => {
+                moduleSelect.innerHTML += `<option value="${m.id}">${m.module_name}</option>`;
+            });
+        });
+
+    // headers + tokens
+    fetch(`/apis/project-data/${id}`)
+        .then(res => res.json())
+        .then(data => {
+            headerSelect.innerHTML = "";
+            data.headers.forEach(h => {
+                headerSelect.innerHTML += `<option value="${h.id}">${h.key}</option>`;
+            });
+
+            tokenSelect.innerHTML = "";
+            data.tokens.forEach(t => {
+                tokenSelect.innerHTML += `<option value="${t.id}">${t.token_type}</option>`;
+            });
+        });
+});
+</script>
+
+{% endblock %}

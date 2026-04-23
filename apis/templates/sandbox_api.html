@@ -1,0 +1,291 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+
+    <div class="page-header">
+        <div class="page-header-title">
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="mb-0">API Sandbox: {{ api.api_name }}</h5>
+
+                {% if is_shared %}
+                    <span class="badge bg-warning text-dark">
+                        Shared
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row">
+
+            <!-- LEFT -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+
+                        <h5 class="mb-3">Request</h5>
+
+                        <!-- METHOD -->
+                        <span class="badge bg-primary">{{ api.method }}</span>
+
+                        <!-- ENDPOINT -->
+                        <div class="mt-2 mb-3">
+                            <input type="text" class="form-control" value="{{ full_url }}" readonly>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex gap-2 mb-3">
+                            <button id="tryBtn" class="btn btn-warning">Try it out</button>
+                            <button id="executeBtn" class="btn btn-success" disabled>Execute</button>
+                        </div>
+
+                        <!-- TABS -->
+                        <ul class="nav nav-tabs mb-3">
+                            <li class="nav-item">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#body">Body</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#headers">Headers</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#token">Token</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#query">Query</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+
+                            <!-- BODY -->
+                            <!-- BODY -->
+                            <div class="tab-pane fade show active" id="body">
+                                <div class="border rounded p-2 bg-light">
+                                    <small class="text-muted">application/json</small>
+
+                                   <textarea id="api-body"
+                                    class="form-control border-0 bg-light"
+                                    rows="8"
+                                    readonly
+                                    style="font-family: monospace;">{{ api_body_json|safe }}</textarea>
+
+                                    <!-- FORMAT BUTTON -->
+                                    <button onclick="formatBody()" class="btn btn-sm btn-secondary mt-2">
+                                        Format JSON
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- HEADERS -->
+                            <div class="tab-pane fade" id="headers">
+                                <textarea id="api-headers" class="form-control" rows="5" readonly>
+{
+{% for h in api.headers.all %}
+"{{ h.key }}": "{{ h.value }}",
+{% endfor %}
+}
+                                </textarea>
+                            </div>
+
+                            <!-- TOKEN -->
+                            <div class="tab-pane fade" id="token">
+                                <textarea id="api-token" class="form-control" rows="3" readonly>
+{% for t in api.tokens.all %}
+Bearer {{ t.token }}
+{% endfor %}
+                                </textarea>
+                            </div>
+
+                            <!-- QUERY -->
+                            <div class="tab-pane fade" id="query">
+                                <div class="border rounded p-2 bg-light">
+                                    <textarea id="api-query"
+                                              class="form-control border-0 bg-light"
+                                              rows="5"
+                                              readonly
+                                              style="font-family: monospace;">
+{{ api.query_parameters|default:"{}"|safe }}
+                                    </textarea>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+
+                        <h5>Response</h5>
+
+                        <div>
+                            <b>Status:</b> <span id="status">-</span> |
+                            <b>Time:</b> <span id="time">-</span>
+                        </div>
+
+                        <pre id="response" class="bg-dark text-light p-3 mt-2" style="min-height:150px;">
+Click "Execute" to run API...
+                        </pre>
+
+                        <hr>
+
+                       <h6 class="text-success">Success Response</h6>
+                        <pre id="success-json" class="bg-dark text-light p-3 rounded"></pre>
+
+                        <h6 class="text-danger mt-3">Error Response</h6>
+                        <pre id="error-json" class="bg-dark text-light p-3 rounded"></pre>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<script>
+
+// FORMAT RESPONSE JSON
+function formatResponseJSON(elementId, data) {
+    let el = document.getElementById(elementId);
+    try {
+        let json = typeof data === "string" ? JSON.parse(data) : data;
+        el.innerText = JSON.stringify(json, null, 2);
+    } catch {
+        el.innerText = data || "No data";
+    }
+}
+
+// FORMAT JSON (Reusable)
+function formatJSON(id) {
+    let el = document.getElementById(id);
+    try {
+        let json = JSON.parse(el.value);
+        el.value = JSON.stringify(json, null, 2);
+    } catch {}
+}
+
+// FORMAT BODY BUTTON
+function formatBody() {
+    let el = document.getElementById("api-body");
+    try {
+        let json = JSON.parse(el.value);
+        el.value = JSON.stringify(json, null, 2);
+    } catch (e) {
+        alert("Invalid JSON");
+    }
+}
+
+// INIT
+window.onload = function () {
+    formatJSON("api-body");
+    formatJSON("api-query");
+    
+  formatResponseJSON(
+    "success-json",
+    JSON.parse(`{{ success_json|escapejs }}`)
+);
+
+formatResponseJSON(
+    "error-json",
+    JSON.parse(`{{ error_json|escapejs }}`)
+);
+};
+
+// TRY IT OUT (ENABLE EDIT)
+document.getElementById("tryBtn").addEventListener("click", () => {
+
+    ["api-body", "api-query", "api-headers", "api-token"].forEach(id => {
+        let el = document.getElementById(id);
+
+        el.removeAttribute("readonly");
+        el.classList.remove("bg-light");
+        el.classList.add("bg-white");
+
+        // Auto format when editing
+        try {
+            let json = JSON.parse(el.value);
+            el.value = JSON.stringify(json, null, 2);
+        } catch {}
+    });
+
+    document.getElementById("executeBtn").removeAttribute("disabled");
+});
+
+
+// EXECUTE API
+document.getElementById("executeBtn").addEventListener("click", async () => {
+
+    let headers = {};
+    let body = document.getElementById("api-body").value;
+    let query = document.getElementById("api-query").value;
+
+    // HEADERS PARSE
+    try {
+        headers = JSON.parse(document.getElementById("api-headers").value || "{}");
+    } catch {
+        alert("Invalid header JSON");
+        return;
+    }
+
+    // TOKEN
+    let token = document.getElementById("api-token").value.trim();
+    if (token) {
+        headers["Authorization"] = token;
+    }
+
+    let parsedBody = {};
+    let parsedQuery = {};
+
+    // BODY PARSE (STRICT)
+    try {
+        parsedBody = JSON.parse(body.trim() || "{}");
+    } catch (e) {
+        alert("Invalid JSON Body:\n" + e.message);
+        return;
+    }
+
+    // QUERY PARSE
+    try {
+        parsedQuery = JSON.parse(query || "{}");
+    } catch {}
+
+    console.log("FINAL BODY:", parsedBody);
+
+    try {
+        let res = await fetch("/apis/run-api/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                api_id: "{{ api.id }}",
+                headers: headers,
+                body: parsedBody,
+                query: parsedQuery
+            })
+        });
+
+        let data = await res.json();
+
+        document.getElementById("status").innerText = data.status || "Error";
+        document.getElementById("time").innerText = (data.time || 0) + " ms";
+
+        document.getElementById("response").innerText =
+            typeof data.response === "object"
+                ? JSON.stringify(data.response, null, 2)
+                : data.response || data.error || "No response";
+
+    } catch (err) {
+        document.getElementById("response").innerText = err;
+    }
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5>Update API</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <!-- BASIC -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>API Name *</label>
+                                    <input type="text" name="api_name" value="{{ api.api_name }}" class="form-control">
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Endpoint *</label>
+                                    <input type="text" name="endpoint" value="{{ api.endpoint }}" class="form-control">
+                                </div>
+                            </div>
+
+                            <!-- PROJECT + MODULE -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Project *</label>
+                                    <select name="project_id" id="projectSelect" class="form-control">
+                                        {% for proj in projects %}
+                                        <option value="{{ proj.id }}" {% if proj.id == api.project.id %}selected{% endif %}>
+                                            {{ proj.project_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Module *</label>
+                                    <select name="module_id" id="moduleSelect" class="form-control">
+                                        <option value="{{ api.module.id }}">{{ api.module.module_name }}</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- METHOD + MODE -->
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Method</label>
+                                    <select name="method" class="form-control">
+                                        {% for k,v in methods %}
+                                        <option value="{{ k }}" {% if k == api.method %}selected{% endif %}>{{ v }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label>API Mode</label>
+                                    <select name="api_mode" class="form-control">
+                                        {% for k,v in api_modes %}
+                                        <option value="{{ k }}" {% if k == api.api_mode %}selected{% endif %}>{{ v }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label>Status Code</label>
+                                    <select name="status_code" class="form-control">
+                                        {% for k,v in status_codes %}
+                                        <option value="{{ k }}" {% if k == api.status_code %}selected{% endif %}>{{ v }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- REQUEST/RESPONSE -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Request Type</label>
+                                    <select name="request_type" class="form-control">
+                                        {% for k,v in request_types %}
+                                        <option value="{{ k }}" {% if k == api.request_type %}selected{% endif %}>{{ v }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Response Type</label>
+                                    <select name="response_type" class="form-control">
+                                        {% for k,v in response_types %}
+                                        <option value="{{ k }}" {% if k == api.response_type %}selected{% endif %}>{{ v }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- SWITCHES -->
+                            <div class="row">
+                                <div class="col-md-2 form-check form-switch">
+                                    <input type="checkbox" name="is_active" class="form-check-input" {% if api.is_active %}checked{% endif %}>
+                                    <label>Active</label>
+                                </div>
+
+                                <div class="col-md-2 form-check form-switch">
+                                    <input type="checkbox" name="is_query_parameters" class="form-check-input" {% if api.is_query_parameters %}checked{% endif %}>
+                                    <label>Query Params</label>
+                                </div>
+
+                                <div class="col-md-2 form-check form-switch">
+                                    <input type="checkbox" name="is_body" class="form-check-input" {% if api.is_body %}checked{% endif %}>
+                                    <label>Body</label>
+                                </div>
+
+                                <div class="col-md-3 form-check form-switch">
+                                    <input type="checkbox" name="is_token_required" class="form-check-input" {% if api.is_token_required %}checked{% endif %}>
+                                    <label>Token Required</label>
+                                </div>
+
+                                <div class="col-md-3 form-check form-switch">
+                                    <input type="checkbox" name="is_header_required" class="form-check-input" {% if api.is_header_required %}checked{% endif %}>
+                                    <label>Header Required</label>
+                                </div>
+                            </div>
+
+                            <!-- JSON -->
+                            <div class="row mt-3">
+                                <div class="col-md-6 mb-3">
+                                    <label>Query Parameters</label>
+                                    <textarea name="query_parameters" class="form-control">{{ api.query_parameters }}</textarea>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Body</label>
+                                    <textarea name="body" class="form-control">{{ api.body }}</textarea>
+                                </div>
+                            </div>
+
+                            <!-- HEADERS + TOKENS -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Headers</label>
+                                    <select name="headers" id="headerSelect" multiple class="form-control">
+                                        {% for h in api.headers.all %}
+                                        <option value="{{ h.id }}" selected>{{ h.key }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Tokens</label>
+                                    <select name="tokens" id="tokenSelect" multiple class="form-control">
+                                        {% for t in api.tokens.all %}
+                                        <option value="{{ t.id }}" selected>{{ t.token_type }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- RESPONSE -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Success Response</label>
+                                    <textarea name="sucessess_response" class="form-control">{{ api.sucessess_response }}</textarea>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Error Response</label>
+                                    <textarea name="error_response" class="form-control">{{ api.error_response }}</textarea>
+                                </div>
+                            </div>
+
+                            <!-- DESCRIPTION -->
+                            <div class="mb-3">
+                                <label>Description</label>
+                                <textarea name="description" class="form-control">{{ api.description }}</textarea>
+                            </div>
+
+                            <!-- BUTTON -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{% url 'global_api_list_page' %}" class="btn btn-secondary">Back</a>
+                                <button type="submit" class="btn btn-primary">Update API</button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SAME SCRIPT -->
+<script>
+document.getElementById("projectSelect").addEventListener("change", function () {
+    let id = this.value;
+
+    let moduleSelect = document.getElementById("moduleSelect");
+    let headerSelect = document.getElementById("headerSelect");
+    let tokenSelect = document.getElementById("tokenSelect");
+
+    fetch(`/apis/module/${id}`)
+    .then(res => res.json())
+    .then(data => {
+        moduleSelect.innerHTML = "";
+        data.data.forEach(m => {
+            moduleSelect.innerHTML += `<option value="${m.id}">${m.module_name}</option>`;
+        });
+    });
+
+    fetch(`/apis/project-data/${id}`)
+    .then(res => res.json())
+    .then(data => {
+        headerSelect.innerHTML = "";
+        data.headers.forEach(h => {
+            headerSelect.innerHTML += `<option value="${h.id}">${h.key}</option>`;
+        });
+
+        tokenSelect.innerHTML = "";
+        data.tokens.forEach(t => {
+            tokenSelect.innerHTML += `<option value="${t.id}">${t.token_type}</option>`;
+        });
+    });
+});
+</script>
+
+{% endblock %}

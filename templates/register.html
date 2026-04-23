@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - API Doc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .navbar {
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            background-color: transparent;
+        }
+
+        .navbar.scrolled {
+            background-color: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .auth-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .auth-body {
+            padding: 40px 30px;
+            background: white;
+        }
+
+        .form-control {
+            padding: 12px 20px;
+            border-radius: 50px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #667eea;
+            background-color: white;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 50px;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .btn-gradient:hover {
+            opacity: 0.95;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <h3 class="fw-bold mb-0">Create Account</h3>
+            <p class="mb-0 opacity-75">Start your journey with us</p>
+        </div>
+        <div class="auth-body">
+            <!-- Step 1: Registration Form -->
+            <form id="registerForm">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text rounded-start-pill bg-light border-end-0"><i
+                                class="fas fa-user text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="name" required
+                            placeholder="John Doe">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text rounded-start-pill bg-light border-end-0"><i
+                                class="fas fa-envelope text-muted"></i></span>
+                        <input type="email" class="form-control border-start-0 ps-0" id="email" required
+                            placeholder="name@example.com">
+                    </div>
+                </div>
+                <div class="mb-3 d-grid">
+                    <button type="submit" class="btn btn-gradient" id="registerBtn">
+                        <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" role="status"
+                            aria-hidden="true"></span>
+                        Register
+                    </button>
+                </div>
+            </form>
+
+            <!-- Step 2: OTP Form (Hidden initially) -->
+            <form id="otpForm" class="d-none">
+                <div class="text-center mb-4">
+                    <p class="text-success small"><i class="fas fa-check-circle me-1"></i> OTP Sent to your email</p>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">Enter OTP</label>
+                    <input type="text" class="form-control text-center letter-spacing-2" id="otp" required
+                        placeholder="123456" maxlength="6">
+                </div>
+                <div class="mb-3 d-grid">
+                    <button type="submit" class="btn btn-gradient" id="otpBtn">
+                        <span id="otpSpinner" class="spinner-border spinner-border-sm d-none" role="status"
+                            aria-hidden="true"></span>
+                        Verify Account
+                    </button>
+                </div>
+            </form>
+
+            <div id="alertArea" class="mt-3"></div>
+
+            <div class="text-center mt-4 pt-3 border-top">
+                <p class="small text-muted mb-0">Already have an account? <a href="/user/login/page/"
+                        class="text-decoration-none fw-bold" style="color: #667eea;">Login</a></p>
+                <p class="small mt-2"><a href="/" class="text-decoration-none text-muted"><i
+                            class="fas fa-arrow-left me-1"></i> Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        const otpForm = document.getElementById('otpForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const otpInput = document.getElementById('otp');
+        const alertArea = document.getElementById('alertArea');
+        let userEmail = '';
+
+        function showAlert(message, type) {
+            alertArea.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        }
+
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            userEmail = emailInput.value;
+            const name = nameInput.value;
+            const btn = document.getElementById('registerBtn');
+            const spinner = document.getElementById('registerSpinner');
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            alertArea.innerHTML = '';
+
+            try {
+                const response = await fetch('/user/register/', {
+                    method: 'POST',
+                     headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: JSON.stringify({ email: userEmail, name: name })
+                });
+
+                console.log(response);
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    registerForm.classList.add('d-none');
+                    otpForm.classList.remove('d-none');
+                    showAlert(data.message, 'success');
+                } else {
+                    showAlert(data.error || 'Failed to register', 'danger');
+                    if (data.error && data.error.includes('already registered')) {
+                        setTimeout(() => window.location.href = '/user/login/page/', 2000);
+                    }
+                }
+            } catch (error) {
+                showAlert('Network error occurred', 'danger');
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        });
+
+        otpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const otp = otpInput.value;
+            const btn = document.getElementById('otpBtn');
+            const spinner = document.getElementById('otpSpinner');
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            alertArea.innerHTML = '';
+
+            try {
+                const response = await fetch('/user/register-otp-verify/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+                    body: JSON.stringify({ email: userEmail, otp: otp })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('Account verified! Redirecting to login...', 'success');
+                    setTimeout(() => window.location.href = '/user/login/page/', 1500);
+                } else {
+                    showAlert(data.error || 'Invalid OTP', 'danger');
+                }
+            } catch (error) {
+                showAlert('Network error occurred', 'danger');
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        });
+        // Navbar scroll effect
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 50) {
+                document.querySelector('.navbar').classList.add('scrolled');
+            } else {
+                document.querySelector('.navbar').classList.remove('scrolled');
+            }
+        });
+    </script>
+</body>
+
+</html>

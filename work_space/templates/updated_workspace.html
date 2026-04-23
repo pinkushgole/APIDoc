@@ -1,0 +1,86 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5>Update Work Space</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+
+                <div class="card">
+                    <div class="card-body">
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <!-- Workspace Name -->
+                            <div class="mb-3">
+                                <label class="form-label">Workspace Name</label>
+                                <input type="text"
+                                       name="name"
+                                       class="form-control"
+                                       value="{{ workspace.name }}"
+                                       placeholder="Enter Workspace Name"
+                                       required>
+                            </div>
+
+                            <!-- Visibility -->
+                            <div class="mb-3">
+                                <label class="form-label">Visibility</label>
+                                <select name="visibility" class="form-control">
+                                    <option value="Public" {% if workspace.visibility == "Public" %}selected{% endif %}>Public</option>
+                                    <option value="Private" {% if workspace.visibility == "Private" %}selected{% endif %}>Private</option>
+                                </select>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea name="description"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Workspace Description">{{ workspace.description }}</textarea>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="d-flex justify-content-between">
+
+                                <a href="{% url 'list_workspace_page' %}"
+                                   class="btn btn-secondary">
+                                   Back
+                                </a>
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Update Workspace
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-success mt-3">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

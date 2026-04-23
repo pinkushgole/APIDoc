@@ -1,0 +1,137 @@
+<div class="navbar-content">
+    <ul class="nxl-navbar">
+        <li class="nxl-item nxl-caption">
+            <label>Navigation</label>
+        </li>
+        <li class="nxl-item nxl-hasmenu">
+            <a href="{% url 'dashboard' %}" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-airplay"></i></span>
+                <span class="nxl-mtext">Dashboards</span><span class="nxl-arrow"></span>
+            </a>
+        </li>
+        <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-cast"></i></span>
+                <span class="nxl-mtext">WorkSpace</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'list_workspace_page' %}">All WorkSpace</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'workspace_create' %}">Add WorkSpace</a></li>
+                <!-- <li class="nxl-item"><a class="nxl-link" href="{% url 'workspace_requests' %}">WorkSpace Request</a></li> -->
+            </ul>
+        </li>
+         <li class="nxl-item nxl-hasmenu">
+            <a href="{% url 'workspace_requests' %}" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-inbox"></i></span>
+                <span class="nxl-mtext">WorkSpace Request</span><span class="nxl-arrow"></span>
+            </a>
+        </li>
+        <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-folder"></i></span>
+                <span class="nxl-mtext">Projects</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'list_project_page' %}">All Projects</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'project_create' %}">Add Project</a></li>
+            </ul>
+        </li>
+
+        <li class="nxl-item nxl-hasmenu">
+            <a href="{% url 'workspace_project' %}" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-layers"></i></span>
+                <span class="nxl-mtext">WorkSpace Project</span><span class="nxl-arrow"></span>
+            </a>
+        </li>
+
+        <li class="nxl-item nxl-hasmenu">
+            <a href="{% url 'project_doc' %}" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-book-open"></i></span>
+                <span class="nxl-mtext">Projects Doc</span><span class="nxl-arrow"></span>
+            </a>
+        </li>
+     
+
+        <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-grid"></i></span>
+                <span class="nxl-mtext">Modules</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'module_list_page' %}">All Modules</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'module_create_page' %}">Add Module</a></li>
+            </ul>
+        </li>
+
+        <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-shield"></i></span>
+                <span class="nxl-mtext">Authentication</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'header_list_page' %}">All Headers</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'header_create_page' %}">Add Header</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'token_list_page' %}">All Token</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'token_create_page' %}">Add Token</a></li>
+            </ul>
+        </li>
+
+           <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-box"></i></span>
+                <span class="nxl-mtext">APIs</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'global_api_list_page' %}">All APIs</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'global_api_create_page' %}">Add API</a></li>
+            </ul>
+        </li>
+
+         <!-- <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-send"></i></span>
+                <span class="nxl-mtext">Sandbox</span><span class="nxl-arrow"></span>
+                </a>
+        </li> -->
+
+
+        <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-dollar-sign"></i></span>
+                <span class="nxl-mtext">Payment</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'price_list_page' %}">Price List</a></li>
+            </ul>
+        </li>
+
+        <!-- <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-settings"></i></span>
+                <span class="nxl-mtext">Settings</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="settings-general.html">General</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="settings-seo.html">SEO</a></li>
+                <li class="nxl-item"><a class="nxl-link" href="settings-recaptcha.html">reCAPTCHA</a></li>
+            </ul>
+        </li> -->
+        <li class="nxl-item nxl-hasmenu">
+            <a href="javascript:void(0);" class="nxl-link">
+                <span class="nxl-micon"><i class="feather-life-buoy"></i></span>
+                <span class="nxl-mtext">Help Center</span><span class="nxl-arrow"><i
+                        class="feather-chevron-right"></i></span>
+            </a>
+            <ul class="nxl-submenu">
+                <li class="nxl-item"><a class="nxl-link" href="{% url 'contact_us_page' %}">Contact Admin</a></li>
+            </ul>
+        </li>
+    </ul>
+</div>

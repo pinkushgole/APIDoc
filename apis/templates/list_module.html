@@ -1,0 +1,112 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5 class="m-b-10">Modules</h5>
+            </div>
+            <ul class="breadcrumb">
+                <li class="breadcrumb-item">All Modules</li>
+            </ul>
+        </div>
+        <div class="page-header-right ms-auto">
+            <div class="page-header-right-items">
+                <div class="d-flex align-items-center gap-2 page-header-right-items-wrapper">
+                    <a href="{% url 'module_create_page' %}" class="btn btn-primary">
+                        <i class="feather-plus me-2"></i>
+                        <span>Create Module</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card stretch stretch-full">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <form method="get" class="d-flex w-25 gap-2">
+                                <input type="text" name="search" value="{{ search_query }}" class="form-control" placeholder="Search module...">
+                                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                                <a href="{% url 'module_list_page' %}" class="btn btn-secondary btn-sm">Clear</a>
+                            </form>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>SNo</th>
+                                        <th>Module Name</th>
+                                        <th>Project</th>
+                                        <th>Workspace</th>
+                                        <th>Description</th>
+                                        <th>Created At</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for module in modules %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ module.module_name }}</td>
+                                        <td><span class="badge bg-soft-primary text-primary">{{ module.project.project_name }}</span></td>
+                                        <td>
+                                            <span class="badge bg-soft-secondary text-secondary">
+                                                {{ module.work_space.name }}
+                                            </span>
+
+                                            {% if module.work_space in shared_workspaces %}
+                                                <span class="badge bg-warning text-dark ms-1">
+                                                    Shared
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ module.description|truncatechars:30 }}</td>
+                                        <td>{{ module.created_at|date:"Y-m-d H:i" }}</td>
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end align-items-center gap-3">
+                                                {% if module.project.user == request.user %}
+                                                <a href="{% url 'module_update_page' module.id %}" class="text-primary" title="Edit">
+                                                    <i class="feather feather-edit-3 fs-5"></i>
+                                                </a>
+
+                                                <a href="#" class="text-danger" title="Delete"
+                                                    onclick="return confirm('Are you sure you want to delete this module?')">
+                                                    <i class="feather feather-trash-2 fs-5"></i>
+                                                </a>
+                                            {% else %}
+                                               <span class="badge bg-soft-warning text-warning">
+                                                    Read Only
+                                                </span>
+                                            {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center">No Modules Found</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} mt-3">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

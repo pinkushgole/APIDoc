@@ -1,0 +1,82 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5 class="m-b-10">Profile Details</h5>
+            </div>
+            <ul class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/work_space/dashboard/">Home</a></li>
+                <li class="breadcrumb-item">Profile</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row">
+            <div class="col-xl-4">
+                <div class="card stretch stretch-full border-0 shadow-sm rounded-4">
+                    <div class="card-body text-center">
+                        <div class="mb-4">
+                            <img src="/static/assets/images/avatar/1.png" alt="user-image" class="img-fluid rounded-circle wd-150 ht-150 shadow-sm">
+                        </div>
+                        <h4 class="fw-bold mb-1">{{ user.first_name|default:user.username }}</h4>
+                        <p class="text-muted mb-4 fs-12">{{ user.email }}</p>
+
+                        <div class="d-flex justify-content-center gap-2 mb-4">
+                            <span class="badge bg-soft-primary text-primary px-3 py-2 rounded-pill">Active</span>
+                            {% if user.isEmailVerified %}
+                                <span class="badge bg-soft-success text-success px-3 py-2 rounded-pill">Verified <i class="feather-check-circle ms-1"></i></span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-8">
+                <div class="card stretch stretch-full border-0 shadow-sm rounded-4">
+                    <div class="card-header bg-transparent border-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title fw-bold">Personal Information</h5>
+                        <a href="{% url 'profile_update' %}" class="btn btn-primary btn-sm rounded-pill px-3">
+                            <i class="feather-edit-2 me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                    <div class="card-body px-4 pb-4">
+                        <div class="row mb-4">
+                            <div class="col-sm-3 text-muted fw-semibold">User Name</div>
+                            <div class="col-sm-9 text-dark fw-medium">{{ user.username }}</div>
+                        </div>
+                        <hr class="border-secondary-subtle my-3">
+                        <div class="row mb-4">
+                            <div class="col-sm-3 text-muted fw-semibold">Full Name</div>
+                            <div class="col-sm-9 text-dark fw-medium">{{ user.first_name|default:"Not provided" }}</div>
+                        </div>
+                        <hr class="border-secondary-subtle my-3">
+                        <div class="row mb-4">
+                            <div class="col-sm-3 text-muted fw-semibold">Email</div>
+                            <div class="col-sm-9 text-dark fw-medium">{{ user.email }}</div>
+                        </div>
+                        <hr class="border-secondary-subtle my-3">
+                        <div class="row mb-4">
+                            <div class="col-sm-3 text-muted fw-semibold">Phone</div>
+                            <div class="col-sm-9 text-dark fw-medium">{{ user.phone_number|default:"Not provided" }}</div>
+                        </div>
+                        <hr class="border-secondary-subtle my-3">
+                        <div class="row mb-4">
+                            <div class="col-sm-3 text-muted fw-semibold">Date of Birth</div>
+                            <div class="col-sm-9 text-dark fw-medium">{{ user.dob|date:"F d, Y"|default:"Not provided" }}</div>
+                        </div>
+                        <hr class="border-secondary-subtle my-3">
+                        <div class="row mb-4">
+                            <div class="col-sm-3 text-muted fw-semibold">Bio</div>
+                            <div class="col-sm-9 text-dark fw-medium">{{ user.bio|default:"No bio available." }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
