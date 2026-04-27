@@ -15,6 +15,13 @@ class Project(models.Model):
         ("PRODUCTION", "Production"),
         ("UAT", "UAT")
     ]
+
+    IMPORT_TYPE = [
+        ("MANUAL", "Manual"),
+        ("SWAGGER", "Swagger"),
+        ("POSTMAN", "Postman"),
+    ]
+
     project_name = models.CharField(max_length=150)
     description = models.TextField(blank=True, null=True)
     base_url = models.URLField(max_length=500, blank=True, null=True, help_text="Base URL for all APIs in this project")
@@ -25,6 +32,12 @@ class Project(models.Model):
     work_space = models.ForeignKey(WorkSpace, on_delete=models.CASCADE, related_name="projects")
 
     project_mode = models.CharField(max_length=10, choices=PROJECT_MODE, default="PRODUCTION")
+    import_type = models.CharField(
+        max_length=10,
+        choices=IMPORT_TYPE,
+        default="MANUAL"
+    )
+    raw_payload = models.JSONField(blank=True, null=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -1,3 +1,4 @@
+import json
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -59,6 +60,7 @@ class CreateProject(APIView):
             project_mode=project_mode,
             user=user,
             work_space=workspace,
+            import_type="MANUAL",
         )
 
         data = {
@@ -288,6 +290,7 @@ def project_create(request):
                 project_mode=project_mode,
                 user=request.user,
                 work_space=workspace,
+                import_type="MANUAL",
             )
 
             project_count = Project.objects.filter(user=request.user).count()
@@ -551,3 +554,316 @@ def project_doc_pdf(request, project_id):
         return HttpResponse(result.getvalue(), content_type='application/pdf')
 
     return HttpResponse("Error generating PDF", status=400)
+
+
+@login_required
+def swagger_import_view(request):
+    if request.method == "POST":
+        work_space_id = request.POST.get("work_space_id")
+        visibility = request.POST.get("visibility", "Public")
+        project_mode = request.POST.get("project_mode", "PRODUCTION")
+        swagger_file = request.FILES.get("swagger_file")
+
+        if not work_space_id or not swagger_file:
+            messages.error(request, "Workspace and Swagger file are required.")
+            return redirect("swagger_import")
+
+        workspace = WorkSpace.objects.filter(id=work_space_id, owner=request.user).first()
+        if not workspace:
+            messages.error(request, "Workspace not found.")
+            return redirect("swagger_import")
+
+        try:
+            swagger_data = json.load(swagger_file)
+        except json.JSONDecodeError:
+            messages.error(request, "Invalid JSON file.")
+            return redirect("swagger_import")
+        
+        print("swagger_data",swagger_data)
+
+        info = swagger_data.get("info", {})
+        project_name = info.get("title", "Imported Project")
+        description = info.get("description", "")
+
+        # Extract base_url based on Swagger OpenAPI verions
+        base_url = ""
+        if "servers" in swagger_data and swagger_data["servers"]:
+            base_url = swagger_data["servers"][0].get("url", "")
+        elif "host" in swagger_data:
+            scheme = swagger_data.get("schemes", ["https"])[0] if "schemes" in swagger_data else "https"
+            host = swagger_data.get("host", "")
+            basePath = swagger_data.get("basePath", "")
+            base_url = f"{scheme}://{host}{basePath}"
+
+        with transaction.atomic():
+            project = Project.objects.create(
+                project_name=project_name,
+                description=description,
+                base_url=base_url,
+                uat_url="",
+                visibility=visibility,
+                project_mode=project_mode,
+                user=request.user,
+                work_space=workspace,
+                import_type="SWAGGER",
+                raw_payload=swagger_data,
+            )
+
+            # Give initial credits on first creation if needed
+            project_count = Project.objects.filter(user=request.user).count()
+            if project_count == 1:
+                wallet, _ = Coins.objects.get_or_create(user=request.user)
+                wallet.total_coins += Decimal("80.00")
+                wallet.save()
+
+            paths = swagger_data.get("paths", {})
+            for path, path_data in paths.items():
+                for method, method_data in path_data.items():
+                    method_upper = method.upper()
+                    if method_upper not in dict(API.HTTP_METHODS):
+                        continue
+
+                    # Determine Module
+                    tags = method_data.get("tags", [])
+                    module_name = tags[0] if tags else "Default"
+                    
+                    module, _ = Module.objects.get_or_create(
+                        module_name=module_name,
+                        project=project,
+                        work_space=workspace,
+                        defaults={'description': f"Auto-imported module {module_name}"}
+                    )
+
+                    api_name = method_data.get("summary", f"{method_upper} {path}")
+                    api_desc = method_data.get("description", "")
+
+                    # Map URL/Query parameters
+                    query_params = []
+                    swagger_params = method_data.get("parameters", [])
+                    for param in swagger_params:
+                        if param.get("in") == "query":
+                            query_params.append({
+                                "key": param.get("name"),
+                                "type": param.get("type", param.get("schema", {}).get("type", "string")),
+                                "description": param.get("description", "")
+                            })
+
+                    # Map JSON body
+                    body_json = {}
+                    if "requestBody" in method_data:
+                        # OpenAPI 3
+                        content = method_data["requestBody"].get("content", {})
+                        if "application/json" in content:
+                            schema = content["application/json"].get("schema", {})
+                            body_json = {"schema": schema}
+                    else:
+                        # Swagger 2
+                        for param in swagger_params:
+                            if param.get("in") == "body":
+                                body_json = {"schema": param.get("schema", {})}
+                                break
+
+                    # Map responses briefly
+                    success_response = {}
+                    error_response = {}
+                    responses = method_data.get("responses", {})
+                    for code, resp in responses.items():
+                        if str(code).startswith("2"):
+                            success_response[code] = resp.get("description", "")
+                        else:
+                            error_response[code] = resp.get("description", "")
+
+                    is_query_params = bool(query_params)
+                    is_body = bool(body_json)
+
+                    API.objects.create(
+                        api_name=api_name[:150],
+                        description=api_desc,
+                        api_mode=project_mode,
+                        endpoint=path[:100],
+                        method=method_upper,
+                        user=request.user,
+                        module=module,
+                        project=project,
+                        work_space=workspace,
+                        is_query_parameters=is_query_params,
+                        query_parameters=query_params if is_query_params else None,
+                        is_body=is_body,
+                        body=body_json if is_body else None,
+                        sucessess_response=success_response,
+                        error_response=error_response
+                    )
+
+        messages.success(request, f"Project '{project_name}' imported successfully from Swagger JSON.")
+        return redirect("list_project_page")
+
+    workspaces = WorkSpace.objects.filter(owner=request.user).order_by('name')
+    return render(request, "swagger_import.html", {"workspaces": workspaces})
+
+
+@login_required
+def postman_import_view(request):
+    if request.method == "POST":
+        work_space_id = request.POST.get("work_space_id")
+        visibility = request.POST.get("visibility", "Public")
+        project_mode = request.POST.get("project_mode", "PRODUCTION")
+        postman_file = request.FILES.get("postman_file")
+
+        if not work_space_id or not postman_file:
+            messages.error(request, "Workspace and Postman Collection file are required.")
+            return redirect("postman_import")
+
+        workspace = WorkSpace.objects.filter(id=work_space_id, owner=request.user).first()
+        if not workspace:
+            messages.error(request, "Workspace not found.")
+            return redirect("postman_import")
+
+        try:
+            postman_data = json.load(postman_file)
+        except json.JSONDecodeError:
+            messages.error(request, "Invalid JSON file.")
+            return redirect("postman_import")
+
+        info = postman_data.get("info", {})
+        project_name = info.get("name", "Imported Project")
+        description = info.get("description", "")
+
+        def find_base_url(items):
+            for item in items:
+                if "item" in item:
+                    res = find_base_url(item["item"])
+                    if res: return res
+                elif "request" in item:
+                    url = item["request"].get("url", {})
+                    if isinstance(url, dict):
+                        host = url.get("host", [])
+                        if host:
+                            protocol = url.get("protocol", "https")
+                            return f"{protocol}://{'.'.join(host)}"
+                    elif isinstance(url, str):
+                        if url.startswith("http"):
+                            parts = url.split("/")
+                            return "/".join(parts[:3])
+            return ""
+
+        base_url = find_base_url(postman_data.get("item", []))
+
+        with transaction.atomic():
+            project = Project.objects.create(
+                project_name=project_name,
+                description=description,
+                base_url=base_url,
+                uat_url="",
+                visibility=visibility,
+                project_mode=project_mode,
+                user=request.user,
+                work_space=workspace,
+                import_type="POSTMAN",
+                raw_payload=postman_data,
+            )
+
+            project_count = Project.objects.filter(user=request.user).count()
+            if project_count == 1:
+                wallet, _ = Coins.objects.get_or_create(user=request.user)
+                wallet.total_coins += Decimal("80.00")
+                wallet.save()
+
+            def process_items(items, parent_module_name="Default"):
+                for item in items:
+                    if "item" in item:
+                        module_name = item.get("name", "Default")
+                        process_items(item["item"], module_name)
+                    elif "request" in item:
+                        req_data = item["request"]
+                        method = req_data.get("method", "GET").upper()
+                        if method not in dict(API.HTTP_METHODS):
+                            method = "GET"
+                        
+                        module, _ = Module.objects.get_or_create(
+                            module_name=parent_module_name,
+                            project=project,
+                            work_space=workspace,
+                            defaults={'description': f"Auto-imported module {parent_module_name}"}
+                        )
+
+                        api_name = item.get("name", f"{method} Endpoint")
+                        api_desc = req_data.get("description", "")
+                        
+                        endpoint = ""
+                        query_params = []
+                        url_data = req_data.get("url", {})
+                        if isinstance(url_data, dict):
+                            path = url_data.get("path", [])
+                            if isinstance(path, list):
+                                endpoint = "/" + "/".join(path)
+                            elif isinstance(path, str):
+                                endpoint = path
+                            
+                            for q in url_data.get("query", []):
+                                query_params.append({
+                                    "key": q.get("key"),
+                                    "type": "string",
+                                    "description": q.get("description", "")
+                                })
+                        elif isinstance(url_data, str):
+                            if "?" in url_data:
+                                base_path, qs = url_data.split("?", 1)
+                                endpoint = "/" + "/".join(base_path.split("/")[3:])
+                                for q in qs.split("&"):
+                                    if "=" in q:
+                                        k, v = q.split("=", 1)
+                                        query_params.append({"key": k, "type": "string", "description": ""})
+                            else:
+                                endpoint = "/" + "/".join(url_data.split("/")[3:])
+                        
+                        endpoint = endpoint[:100] if endpoint else "/"
+
+                        body_json = {}
+                        if "body" in req_data:
+                            body_mode = req_data["body"].get("mode")
+                            if body_mode == "raw":
+                                raw_body = req_data["body"].get("raw", "")
+                                if raw_body:
+                                    try:
+                                        body_json = {"schema": json.loads(raw_body)}
+                                    except json.JSONDecodeError:
+                                        body_json = {"schema": raw_body}
+                        
+                        success_response = {}
+                        error_response = {}
+                        for resp in item.get("response", []):
+                            code = str(resp.get("code", "200"))
+                            desc = resp.get("name", "")
+                            if code.startswith("2"):
+                                success_response[code] = desc
+                            else:
+                                error_response[code] = desc
+
+                        is_query_params = bool(query_params)
+                        is_body = bool(body_json)
+
+                        API.objects.create(
+                            api_name=api_name[:150],
+                            description=api_desc,
+                            api_mode=project_mode,
+                            endpoint=endpoint,
+                            method=method,
+                            user=request.user,
+                            module=module,
+                            project=project,
+                            work_space=workspace,
+                            is_query_parameters=is_query_params,
+                            query_parameters=query_params if is_query_params else None,
+                            is_body=is_body,
+                            body=body_json if is_body else None,
+                            sucessess_response=success_response,
+                            error_response=error_response
+                        )
+
+            process_items(postman_data.get("item", []))
+
+        messages.success(request, f"Project '{project_name}' imported successfully from Postman Collection.")
+        return redirect("list_project_page")
+
+    workspaces = WorkSpace.objects.filter(owner=request.user).order_by('name')
+    return render(request, "postman_import.html", {"workspaces": workspaces})

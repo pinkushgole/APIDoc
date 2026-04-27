@@ -20,6 +20,17 @@
                         <i class="feather-plus me-2"></i>
                         <span>Create Project</span>
                     </a>
+                    <div class="dropdown">
+                        <button class="btn btn-primary dropdown-toggle" type="button" id="importDropdown"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="feather-download me-2"></i>
+                            <span>Import</span>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="importDropdown">
+                            <li><a class="dropdown-item" href="{% url 'swagger_import' %}">Swagger JSON</a></li>
+                            <li><a class="dropdown-item" href="{% url 'postman_import' %}">Postman Collection</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
@@ -34,53 +45,76 @@
                         <!-- Search + Filters -->
                         <div class="d-flex justify-content-between align-items-center mb-3">
 
-                            <!--  Search -->
+                            <!-- Search -->
                             <form method="get" class="d-flex w-25 gap-2">
-
-                                <input type="text"
-                                    name="search"
-                                    value="{{ search_query }}"
-                                    class="form-control"
+                                <input type="text" name="search" value="{{ search_query }}" class="form-control"
                                     placeholder="Search project...">
 
-                                <!-- Preserve Filters -->
                                 <input type="hidden" name="visibility" value="{{ visibility_filter }}">
                                 <input type="hidden" name="page_size" value="{{ page_size }}">
 
-                                <!-- Search Button -->
-                                <button type="submit" class="btn btn-primary btn-sm">
-                                    Search
-                                </button>
+                                <button type="submit" class="btn btn-primary btn-sm">Search</button>
 
-                                <!-- Clear Button -->
                                 <a href="?visibility={{ visibility_filter }}&page_size={{ page_size }}"
-                                class="btn btn-secondary btn-sm">
+                                    class="btn btn-secondary btn-sm">
                                     Clear
                                 </a>
-
                             </form>
-                            <!--  Filters -->
+
+                            <!-- Filters -->
                             <div class="d-flex align-items-center">
 
                                 <!-- Visibility -->
-                                <select class="form-select form-select-sm me-2"
-                                        style="width:120px;"
-                                        onchange="location = '?visibility=' + this.value + '&search={{ search_query }}&page_size={{ page_size }}'">
+                                <select class="form-select form-select-sm me-2" style="width:120px;"
+                                    onchange="location = '?visibility=' + this.value + '&search={{ search_query }}&page_size={{ page_size }}'">
 
-                                    <option value="all" {% if visibility_filter == "all" %}selected{% endif %}>All</option>
-                                    <option value="Public" {% if visibility_filter == "Public" %}selected{% endif %}>Public</option>
-                                    <option value="Private" {% if visibility_filter == "Private" %}selected{% endif %}>Private</option>
+                                    {% if visibility_filter == "all" %}
+                                    <option value="all" selected>All</option>
+                                    {% else %}
+                                    <option value="all">All</option>
+                                    {% endif %}
+
+                                    {% if visibility_filter == "Public" %}
+                                    <option value="Public" selected>Public</option>
+                                    {% else %}
+                                    <option value="Public">Public</option>
+                                    {% endif %}
+
+                                    {% if visibility_filter == "Private" %}
+                                    <option value="Private" selected>Private</option>
+                                    {% else %}
+                                    <option value="Private">Private</option>
+                                    {% endif %}
                                 </select>
 
                                 <!-- Page Size -->
                                 <select class="form-select form-select-sm border-0 shadow-none fw-semibold"
-                                        style="width:70px; background-color: transparent;"
-                                        onchange="location = '?page_size=' + this.value + '&search={{ search_query }}&visibility={{ visibility_filter }}'">
+                                    style="width:70px; background-color: transparent;"
+                                    onchange="location = '?page_size=' + this.value + '&search={{ search_query }}&visibility={{ visibility_filter }}'">
 
-                                    <option value="5" {% if page_size == 5 %}selected{% endif %}>5</option>
-                                    <option value="10" {% if page_size == 10 %}selected{% endif %}>10</option>
-                                    <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>
-                                    <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
+                                    {% if page_size == 5 %}
+                                    <option value="5" selected>5</option>
+                                    {% else %}
+                                    <option value="5">5</option>
+                                    {% endif %}
+
+                                    {% if page_size == 10 %}
+                                    <option value="10" selected>10</option>
+                                    {% else %}
+                                    <option value="10">10</option>
+                                    {% endif %}
+
+                                    {% if page_size == 25 %}
+                                    <option value="25" selected>25</option>
+                                    {% else %}
+                                    <option value="25">25</option>
+                                    {% endif %}
+
+                                    {% if page_size == 50 %}
+                                    <option value="50" selected>50</option>
+                                    {% else %}
+                                    <option value="50">50</option>
+                                    {% endif %}
                                 </select>
 
                             </div>
@@ -95,6 +129,7 @@
                                         <th>Name</th>
                                         <th>Workspace</th>
                                         <th>Visibility</th>
+                                        <th>Import Type</th>
                                         <th>Mode</th>
                                         <th>Description</th>
                                         <th>Created At</th>
@@ -106,8 +141,21 @@
                                     <tr>
                                         <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
                                         <td>{{ project.project_name }}</td>
-                                        <td><span class="badge bg-soft-primary text-primary">{{ project.work_space.name }}</span></td>
+                                        <td>
+                                            <span class="badge bg-soft-primary text-primary">
+                                                {{ project.work_space.name }}
+                                            </span>
+                                        </td>
                                         <td>{{ project.visibility }}</td>
+                                        <td>
+                                            {% if project.import_type == "SWAGGER" %}
+                                            <span class="badge bg-primary">Swagger</span>
+                                            {% elif project.import_type == "POSTMAN" %}
+                                            <span class="badge bg-warning text-dark">Postman</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">Manual</span>
+                                            {% endif %}
+                                        </td>
                                         <td>
                                             {% if project.project_mode == 'PRODUCTION' %}
                                             <span class="badge bg-soft-success text-success">Production</span>
@@ -117,18 +165,18 @@
                                         </td>
                                         <td>{{ project.description|truncatechars:30 }}</td>
                                         <td>{{ project.created_at|date:"Y-m-d H:i" }}</td>
-                                       <td class="text-end">
-                                        <div class="d-flex justify-content-end align-items-center gap-3">
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end align-items-center gap-3">
 
-                                            {% if project.user == request.user %}
+                                                {% if project.user == request.user %}
 
-                                                <!-- Edit -->
-                                                <a href="{% url 'update_project_page' project.id %}" class="text-primary" title="Edit">
+                                                <a href="{% url 'update_project_page' project.id %}"
+                                                    class="text-primary" title="Edit">
                                                     <i class="feather feather-edit-3 fs-5"></i>
                                                 </a>
 
-                                                <!-- Delete -->
-                                                <form method="POST" action="{% url 'delete_project' project.id %}" style="display:inline;">
+                                                <form method="POST" action="{% url 'delete_project' project.id %}"
+                                                    style="display:inline;">
                                                     {% csrf_token %}
                                                     <button type="submit" class="text-danger border-0 bg-transparent"
                                                         onclick="return confirm('Are you sure you want to delete this project?')">
@@ -136,17 +184,14 @@
                                                     </button>
                                                 </form>
 
-                                            {% else %}
-
-                                                <!-- Read Only Badge -->
+                                                {% else %}
                                                 <span class="badge bg-soft-warning text-warning">
                                                     Read Only
                                                 </span>
+                                                {% endif %}
 
-                                            {% endif %}
-
-                                        </div>
-                                    </td>
+                                            </div>
+                                        </td>
                                     </tr>
                                     {% empty %}
                                     <tr>
@@ -170,57 +215,51 @@
                                 <ul class="pagination mb-0">
 
                                     {% if page_obj.has_previous %}
-                                        <li class="page-item">
-                                            <a class="page-link"
-                                               href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&visibility={{ visibility_filter }}&page_size={{ page_size }}">
-                                                Previous
-                                            </a>
-                                        </li>
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                            href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&visibility={{ visibility_filter }}&page_size={{ page_size }}">
+                                            Previous
+                                        </a>
+                                    </li>
                                     {% else %}
-                                        <li class="page-item disabled">
-                                            <a class="page-link">Previous</a>
-                                        </li>
+                                    <li class="page-item disabled"><a class="page-link">Previous</a></li>
                                     {% endif %}
 
                                     {% for num in page_obj.paginator.page_range %}
-                                        {% if page_obj.number == num %}
-                                            <li class="page-item active">
-                                                <a class="page-link">{{ num }}</a>
-                                            </li>
-                                        {% else %}
-                                            <li class="page-item">
-                                                <a class="page-link"
-                                                   href="?page={{ num }}&search={{ search_query }}&visibility={{ visibility_filter }}&page_size={{ page_size }}">
-                                                    {{ num }}
-                                                </a>
-                                            </li>
-                                        {% endif %}
+                                    {% if page_obj.number == num %}
+                                    <li class="page-item active"><a class="page-link">{{ num }}</a></li>
+                                    {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                            href="?page={{ num }}&search={{ search_query }}&visibility={{ visibility_filter }}&page_size={{ page_size }}">
+                                            {{ num }}
+                                        </a>
+                                    </li>
+                                    {% endif %}
                                     {% endfor %}
 
                                     {% if page_obj.has_next %}
-                                        <li class="page-item">
-                                            <a class="page-link"
-                                               href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&visibility={{ visibility_filter }}&page_size={{ page_size }}">
-                                                Next
-                                            </a>
-                                        </li>
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                            href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&visibility={{ visibility_filter }}&page_size={{ page_size }}">
+                                            Next
+                                        </a>
+                                    </li>
                                     {% else %}
-                                        <li class="page-item disabled">
-                                            <a class="page-link">Next</a>
-                                        </li>
+                                    <li class="page-item disabled"><a class="page-link">Next</a></li>
                                     {% endif %}
 
                                 </ul>
                             </nav>
-
                         </div>
 
+                        <!-- Messages -->
                         {% if messages %}
-                            {% for message in messages %}
-                                <div class="alert alert-{{ message.tags }} mt-3">
-                                    {{ message }}
-                                </div>
-                            {% endfor %}
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} mt-3">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
                         {% endif %}
 
                     </div>

@@ -1,0 +1,98 @@
+{% extends "userDashboard/base.html" %}
+
+{% block content %}
+<div class="nxl-content">
+
+    <div class="page-header">
+        <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+                <h5>Import Postman Collection</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <div class="card">
+                    <div class="card-body">
+
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Postman Collection JSON File <span class="text-danger">*</span></label>
+                                    <input type="file"
+                                           name="postman_file"
+                                           class="form-control"
+                                           accept=".json"
+                                           required>
+                                    <small class="text-muted">Upload a valid Postman Collection (v2.0 or v2.1) JSON file.</small>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Worksapce <span class="text-danger">*</span></label>
+                                    <select name="work_space_id" class="form-control" required>
+                                        <option value="" disabled selected>Select Workspace</option>
+                                        {% for ws in workspaces %}
+                                        <option value="{{ ws.id }}">{{ ws.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Visibility</label>
+                                    <select name="visibility" class="form-control">
+                                        <option value="Public">Public</option>
+                                        <option value="Private">Private</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Project Mode</label>
+                                    <select name="project_mode" class="form-control">
+                                        <option value="PRODUCTION">Production</option>
+                                        <option value="UAT">UAT</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+
+                                <a href="{% url 'list_project_page' %}"
+                                   class="btn btn-secondary">
+                                   Back
+                                </a>
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Import Project
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} mt-3">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
