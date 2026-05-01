@@ -15,7 +15,7 @@ from django.db.models import Q
 from collections import defaultdict
 from django.db.models import Count, Prefetch
 from apis.models import Module, API, Header, APIToken
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.template.loader import get_template
 from xhtml2pdf import pisa
 from io import BytesIO
@@ -723,6 +723,8 @@ def postman_import_view(request):
         except json.JSONDecodeError:
             messages.error(request, "Invalid JSON file.")
             return redirect("postman_import")
+        
+        print("Postman data : ", postman_data)
 
         info = postman_data.get("info", {})
         project_name = info.get("name", "Imported Project")
@@ -867,3 +869,140 @@ def postman_import_view(request):
 
     workspaces = WorkSpace.objects.filter(owner=request.user).order_by('name')
     return render(request, "postman_import.html", {"workspaces": workspaces})
+
+
+@login_required
+def project_postman_json_view(request, project_id):
+    shared_workspaces = WorkSpace.objects.filter(
+        workspaceshare__to_user=request.user,
+        workspaceshare__status="accepted"
+    )
+
+    project = get_object_or_404(
+        Project.objects.select_related('work_space'),
+        Q(id=project_id) &
+        (
+            Q(user=request.user) |
+            Q(work_space__in=shared_workspaces, visibility__iexact="Public")
+        )
+    )
+
+    modules = Module.objects.filter(project=project).prefetch_related(
+        Prefetch(
+            'apis',
+            queryset=API.objects.filter(is_deleted=False)
+            .prefetch_related('headers', 'tokens')
+        )
+    )
+
+    project_headers = Header.objects.filter(project=project, is_active=True)
+    project_tokens = APIToken.objects.filter(project=project, is_active=True)
+
+    postman_collection = {
+        "info": {
+            "name": project.project_name,
+            "description": project.description or "",
+            "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+        },
+        "item": [],
+        "variable": [
+            {
+                "key": "base_url",
+                "value": project.base_url or "",
+                "type": "string"
+            }
+        ]
+    }
+
+    # Add project level headers
+    global_headers = []
+    for header in project_headers:
+        global_headers.append({
+            "key": header.key,
+            "value": header.value,
+            "type": "text"
+        })
+
+    for token in project_tokens:
+        if token.token_type == 'Bearer':
+            global_headers.append({
+                "key": "Authorization",
+                "value": f"Bearer {token.token}",
+                "type": "text"
+            })
+        else:
+            global_headers.append({
+                "key": "Authorization",
+                "value": token.token,
+                "type": "text"
+            })
+
+    for module in modules:
+        module_item = {
+            "name": module.module_name,
+            "description": module.description or "",
+            "item": []
+        }
+
+        for api in module.apis.all():
+            
+            api_headers = list(global_headers)
+            for header in api.headers.all():
+                api_headers.append({
+                    "key": header.key,
+                    "value": header.value,
+                    "type": "text"
+                })
+
+            # URL
+            endpoint = api.endpoint.lstrip('/')
+            raw_url = f"{{{{base_url}}}}/{endpoint}"
+
+            # Query params
+            url_query = []
+            if api.query_parameters:
+                if isinstance(api.query_parameters, list):
+                    for qp in api.query_parameters:
+                        url_query.append({
+                            "key": qp.get("key", ""),
+                            "value": "",
+                            "description": qp.get("description", "")
+                        })
+
+            url_obj = {
+                "raw": raw_url,
+                "host": ["{{base_url}}"],
+                "path": endpoint.split('/') if endpoint else [],
+                "query": url_query
+            }
+
+            request_obj = {
+                "method": api.method,
+                "header": api_headers,
+                "url": url_obj,
+                "description": api.description or ""
+            }
+
+            if api.body:
+                request_obj["body"] = {
+                    "mode": "raw",
+                    "raw": json.dumps(api.body, indent=4) if isinstance(api.body, (dict, list)) else str(api.body),
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+
+            api_item = {
+                "name": api.api_name,
+                "request": request_obj,
+                "response": []
+            }
+            module_item["item"].append(api_item)
+
+        postman_collection["item"].append(module_item)
+
+    response = JsonResponse(postman_collection, json_dumps_params={'indent': 4})
+    response['Content-Disposition'] = f'attachment; filename="{project.project_name.replace(" ", "_")}_postman_collection.json"'
+    return response

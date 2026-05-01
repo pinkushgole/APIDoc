@@ -164,7 +164,17 @@ class API(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.api_name)
+            original_slug = slugify(self.api_name)
+            queryset = self.__class__.objects.all()
+            if self.pk:
+                queryset = queryset.exclude(pk=self.pk)
+            
+            slug = original_slug
+            counter = 1
+            while queryset.filter(slug=slug).exists():
+                slug = f"{original_slug}-{counter}"
+                counter += 1
+            self.slug = slug
         super().save(*args, **kwargs)
 
     def __str__(self):

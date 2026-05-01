@@ -2,7 +2,7 @@ from django.urls import path
 from .views import (
     CreateProject, updateProject, DeleteProject, GetProject, GetWorkspaceProject,
     project_create, project_list_page, update_project_page, price_list_page, workspace_project_view,project_doc,
-    project_documentation ,project_doc_pdf, delete_project, swagger_import_view, postman_import_view
+    project_documentation ,project_doc_pdf, delete_project, swagger_import_view, postman_import_view, project_postman_json_view
 )
 
 urlpatterns = [
@@ -24,5 +24,6 @@ urlpatterns = [
     path('workspace-project/', workspace_project_view, name="workspace_project"),
     path('project-doc/', project_doc, name="project_doc"),
     path('project-document/<int:project_id>', project_documentation, name="project_documentation"),
-    path('project/<int:project_id>/pdf/', project_doc_pdf, name='project_doc_pdf')
+    path('project/<int:project_id>/pdf/', project_doc_pdf, name='project_doc_pdf'),
+    path('project/<int:project_id>/postman/', project_postman_json_view, name='project_postman_json')
 ]

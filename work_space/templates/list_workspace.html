@@ -1,19 +1,37 @@
 {% extends "userDashboard/base.html" %}
 
 {% block content %}
+<style>
+    .modal-backdrop { display: none !important; }
+    body.modal-open { overflow: auto !important; filter: none !important; -webkit-filter: none !important; }
+    .nxl-container, .nxl-content, main.nxl-container { filter: none !important; -webkit-filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    #deleteModal { z-index: 99999 !important; }
+</style>
+
 <div class="nxl-content">
 
-    <!-- Page Header -->
     <div class="page-header">
         <div class="page-header-left d-flex align-items-center">
             <div class="page-header-title">
                 <h5 class="m-b-10">Work Space</h5>
             </div>
             <ul class="breadcrumb">
-                <li class="breadcrumb-item">All Work Space</li>
+                   <li class="breadcrumb-item">All Work Space</li>
             </ul>
         </div>
+        <div class="page-header-right ms-auto">
+            <div class="page-header-right-items">
+                <div class="d-flex align-items-center gap-2 page-header-right-items-wrapper">
+                    <a href="{% url 'workspace_create' %}" class="btn btn-primary">
+                        <i class="feather-plus me-2"></i>
+                        <span>Create WorkSpace</span>
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <!-- Page Header -->
 
     <div class="main-content">
         <div class="row">
@@ -21,7 +39,7 @@
                 <div class="card stretch stretch-full">
                     <div class="card-body">
 
-                          {% if messages %}
+                        {% if messages %}
                             {% for message in messages %}
                                 <div class="alert alert-primary alert-dismissible fade show">
                                     {{ message }}
@@ -33,55 +51,36 @@
                         <!-- Search + Filters -->
                         <div class="d-flex justify-content-between align-items-center mb-3">
 
-                            <!--  Search -->
                             <form method="get" class="d-flex w-25 gap-2">
-
                                 <input type="text"
                                     name="search"
                                     value="{{ search_query }}"
                                     class="form-control"
                                     placeholder="Search workspace...">
-
-                                <!-- Preserve Filters -->
                                 <input type="hidden" name="visibility" value="{{ visibility_filter }}">
                                 <input type="hidden" name="page_size" value="{{ page_size }}">
-
-                                <!-- Search Button -->
-                                <button type="submit" class="btn btn-primary btn-sm">
-                                    Search
-                                </button>
-
-                                <!-- Clear Button -->
+                                <button type="submit" class="btn btn-primary btn-sm">Search</button>
                                 <a href="?visibility={{ visibility_filter }}&page_size={{ page_size }}"
-                                class="btn btn-secondary btn-sm">
-                                    Clear
-                                </a>
-
+                                   class="btn btn-secondary btn-sm">Clear</a>
                             </form>
-                            <!--  Filters -->
-                            <div class="d-flex align-items-center">
 
-                                <!-- Visibility -->
+                            <div class="d-flex align-items-center">
                                 <select class="form-select form-select-sm me-2"
                                         style="width:120px;"
                                         onchange="location = '?visibility=' + this.value + '&search={{ search_query }}&page_size={{ page_size }}'">
-
                                     <option value="all" {% if visibility_filter == "all" %}selected{% endif %}>All</option>
                                     <option value="Public" {% if visibility_filter == "Public" %}selected{% endif %}>Public</option>
                                     <option value="Private" {% if visibility_filter == "Private" %}selected{% endif %}>Private</option>
                                 </select>
 
-                                <!-- Page Size -->
                                 <select class="form-select form-select-sm border-0 shadow-none fw-semibold"
                                         style="width:70px; background-color: transparent;"
                                         onchange="location = '?page_size=' + this.value + '&search={{ search_query }}&visibility={{ visibility_filter }}'">
-
                                     <option value="5" {% if page_size == 5 %}selected{% endif %}>5</option>
                                     <option value="10" {% if page_size == 10 %}selected{% endif %}>10</option>
                                     <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>
                                     <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
                                 </select>
-
                             </div>
                         </div>
 
@@ -109,42 +108,31 @@
                                         <td>{{ ws.description }}</td>
                                         <td>{{ ws.created_at }}</td>
                                         <td class="text-end">
-                                        <div class="d-flex justify-content-end align-items-center gap-3">
+                                            <div class="d-flex justify-content-end align-items-center gap-3">
 
-                                            <!-- Share (optional: owner only) -->
-                                            {% if ws.owner == request.user %}
-                                            <a href="{% url 'send_workspace_email' ws.id %}" class="text-success">
-                                                <i class="feather feather-send fs-5"></i>
-                                            </a>
-                                            {% endif %}
-
-                                            {% if ws.owner == request.user %}
-
-                                                <!-- Edit -->
-                                                <a href="{% url 'update_workspace' ws.id %}" class="text-primary" title="Edit">
-                                                    <i class="feather feather-edit-3 fs-5"></i>
+                                                {% if ws.owner == request.user %}
+                                                <a href="{% url 'send_workspace_email' ws.id %}" class="text-success">
+                                                    <i class="feather feather-send fs-5"></i>
                                                 </a>
+                                                {% endif %}
 
-                                                <!-- Delete (POST secure) -->
-                                                <form method="POST" action="{% url 'workspace_delete' ws.id %}" style="display:inline;">
-                                                    {% csrf_token %}
-                                                    <button type="submit" class="text-danger border-0 bg-transparent"
-                                                        onclick="return confirm('Are you sure you want to delete this workspace?')">
+                                                {% if ws.owner == request.user %}
+                                                    <a href="{% url 'update_workspace' ws.id %}" class="text-primary" title="Edit">
+                                                        <i class="feather feather-edit-3 fs-5"></i>
+                                                    </a>
+
+                                                    <!-- Delete: confirm modal trigger -->
+                                                    <a href="#" class="text-danger"
+                                                       onclick="confirmDeleteWs('{% url 'workspace_delete' ws.id %}', '{{ ws.name|escapejs }}')">
                                                         <i class="feather feather-trash-2 fs-5"></i>
-                                                    </button>
-                                                </form>
+                                                    </a>
 
-                                            {% else %}
+                                                {% else %}
+                                                    <span class="badge bg-soft-warning text-warning">Read Only</span>
+                                                {% endif %}
 
-                                                <!-- Read Only -->
-                                                <span class="badge bg-soft-warning text-warning">
-                                                    Read Only
-                                                </span>
-
-                                            {% endif %}
-
-                                        </div>
-                                    </td>
+                                            </div>
+                                        </td>
                                     </tr>
                                     {% empty %}
                                     <tr>
@@ -157,16 +145,13 @@
 
                         <!-- Pagination -->
                         <div class="d-flex justify-content-between align-items-center mt-3">
-
                             <div>
                                 Showing {{ page_obj.start_index }} to {{ page_obj.end_index }}
                                 of {{ total_count }} entries
                                 (Per Page: {{ page_size }})
                             </div>
-
                             <nav>
                                 <ul class="pagination mb-0">
-
                                     {% if page_obj.has_previous %}
                                         <li class="page-item">
                                             <a class="page-link"
@@ -175,16 +160,12 @@
                                             </a>
                                         </li>
                                     {% else %}
-                                        <li class="page-item disabled">
-                                            <a class="page-link">Previous</a>
-                                        </li>
+                                        <li class="page-item disabled"><a class="page-link">Previous</a></li>
                                     {% endif %}
 
                                     {% for num in page_obj.paginator.page_range %}
                                         {% if page_obj.number == num %}
-                                            <li class="page-item active">
-                                                <a class="page-link">{{ num }}</a>
-                                            </li>
+                                            <li class="page-item active"><a class="page-link">{{ num }}</a></li>
                                         {% else %}
                                             <li class="page-item">
                                                 <a class="page-link"
@@ -203,14 +184,10 @@
                                             </a>
                                         </li>
                                     {% else %}
-                                        <li class="page-item disabled">
-                                            <a class="page-link">Next</a>
-                                        </li>
+                                        <li class="page-item disabled"><a class="page-link">Next</a></li>
                                     {% endif %}
-
                                 </ul>
                             </nav>
-
                         </div>
 
                     </div>
@@ -220,4 +197,53 @@
     </div>
 
 </div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteWsModal" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="true" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="feather feather-alert-triangle me-2"></i> Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete workspace <strong id="wsDeleteName"></strong>?</p>
+                <p class="text-muted small">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <!-- POST form submit karein DELETE ke liye -->
+                <form id="wsDeleteForm" method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="feather feather-trash-2 me-1"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDeleteWs(url, name) {
+        const openDropdown = document.querySelector('.dropdown-menu.show');
+        if (openDropdown) {
+            const dropdownInstance = bootstrap.Dropdown.getInstance(openDropdown.previousElementSibling);
+            if (dropdownInstance) dropdownInstance.hide();
+        }
+
+        document.getElementById('wsDeleteForm').setAttribute('action', url);
+        document.getElementById('wsDeleteName').textContent = name;
+
+        setTimeout(() => {
+            const modal = new bootstrap.Modal(document.getElementById('deleteWsModal'), {
+                backdrop: false
+            });
+            modal.show();
+        }, 150);
+    }
+</script>
+
 {% endblock %}

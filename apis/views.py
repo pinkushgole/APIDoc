@@ -23,7 +23,7 @@ from django.db.models import Q
 from decimal import Decimal
 from django.db import transaction
 from auth_users.models import Coins
-
+import json
 
 class CreateModule(APIView):
     permission_classes = [IsAuthenticated]
@@ -689,7 +689,6 @@ def global_api_create_page(request):
     projects = Project.objects.filter(user=request.user)
 
     if request.method == 'POST':
-        import json
 
         api_name = request.POST.get('api_name')
         project_id = request.POST.get('project_id')
@@ -795,7 +794,6 @@ def global_api_create_page(request):
 @login_required
 def global_api_edit_page(request, id):
     api = get_object_or_404(API, id=id, user=request.user)
-
     projects = Project.objects.filter(user=request.user)
 
     if request.method == "POST":
@@ -807,46 +805,72 @@ def global_api_edit_page(request, id):
         api.method = request.POST.get('method')
         api.endpoint = request.POST.get('endpoint')
         api.description = request.POST.get('description')
-
         api.api_mode = request.POST.get('api_mode')
         api.status_code = request.POST.get('status_code')
         api.request_type = request.POST.get('request_type')
         api.response_type = request.POST.get('response_type')
 
-        api.is_active = bool(request.POST.get('is_active'))
-        api.is_query_parameters = bool(request.POST.get('is_query_parameters'))
-        api.is_body = bool(request.POST.get('is_body'))
-        api.is_token_required = bool(request.POST.get('is_token_required'))
-        api.is_header_required = bool(request.POST.get('is_header_required'))
+        api.is_active = 'is_active' in request.POST           # ✅ FIXED: checkbox fix
+        api.is_query_parameters = 'is_query_parameters' in request.POST
+        api.is_body = 'is_body' in request.POST
+        api.is_token_required = 'is_token_required' in request.POST
+        api.is_header_required = 'is_header_required' in request.POST
 
-        try:
-            api.query_parameters = json.loads(request.POST.get('query_parameters') or "{}")
-        except:
-            api.query_parameters = None
+        # JSON fields
+        def parse_json_field(field_name, label):
+            raw = request.POST.get(field_name, '').strip()
+            if not raw:
+                return None, None
+            try:
+                return json.loads(raw), None
+            except json.JSONDecodeError as e:
+                return None, f"Invalid JSON in {label}: {e}"
 
-        try:
-            api.body = json.loads(request.POST.get('body') or "{}")
-        except:
-            api.body = None
+        qp, err = parse_json_field('query_parameters', 'Query Params')
+        if err:
+            messages.error(request, err)
+            return redirect(request.path)
+        api.query_parameters = qp
 
-        try:
-            api.sucessess_response = json.loads(request.POST.get('sucessess_response') or "{}")
-        except:
-            api.sucessess_response = None
+        body, err = parse_json_field('body', 'Body')
+        if err:
+            messages.error(request, err)
+            return redirect(request.path)
+        api.body = body
 
-        try:
-            api.error_response = json.loads(request.POST.get('error_response') or "{}")
-        except:
-            api.error_response = None
+        success_resp, err = parse_json_field('sucessess_response', 'Success Response')
+        if err:
+            messages.error(request, err)
+            return redirect(request.path)
+        api.sucessess_response = success_resp
+
+        error_resp, err = parse_json_field('error_response', 'Error Response')
+        if err:
+            messages.error(request, err)
+            return redirect(request.path)
+        api.error_response = error_resp
 
         api.save()
 
-        # ManyToMany update
-        api.headers.set(request.POST.getlist('headers'))
-        api.tokens.set(request.POST.getlist('tokens'))
+        # ✅ FIXED: convert string IDs to integers for M2M .set()
+        header_ids = [int(x) for x in request.POST.getlist('headers') if x.strip().isdigit()]
+        token_ids  = [int(x) for x in request.POST.getlist('tokens')  if x.strip().isdigit()]
 
-        messages.success(request, "API Updated Successfully")
+        api.headers.set(header_ids)
+        api.tokens.set(token_ids)
+
+        messages.success(request, "API Updated Successfully ✅")
         return redirect("global_api_list_page")
+
+    import json
+
+    header_ids = list(api.headers.values_list('id', flat=True))
+    token_ids  = list(api.tokens.values_list('id', flat=True))
+
+    success_json = json.dumps(api.sucessess_response, indent=2) if api.sucessess_response else ""
+    error_json   = json.dumps(api.error_response, indent=2)     if api.error_response     else ""
+    query_params_json = json.dumps(api.query_parameters, indent=2) if api.query_parameters else ""  # ✅ ADD
+    body_json         = json.dumps(api.body, indent=2)             if api.body             else ""  # ✅ ADD
 
     context = {
         "api": api,
@@ -856,9 +880,31 @@ def global_api_edit_page(request, id):
         "status_codes": API.STATUS_CODE,
         "request_types": API.REQUEST_TYPE,
         "response_types": API.RESPONSE_TYPE,
+        "header_ids": json.dumps(header_ids),
+        "token_ids":  json.dumps(token_ids),
+        "success_json": success_json,
+        "error_json": error_json,
+        "query_params_json": query_params_json,  
+        "body_json": body_json,                
     }
-
     return render(request, "update_api.html", context)
+
+
+
+
+def delete_api(request, id):
+    api = get_object_or_404(API, id=id)
+
+    # security check (IMPORTANT)
+    if api.project.user != request.user:
+        messages.error(request, "You are not allowed to delete this API.")
+        return redirect(request.META.get('HTTP_REFERER'))
+
+    api.delete()
+    messages.success(request, "API deleted successfully.")
+
+    return redirect(request.META.get('HTTP_REFERER'))
+
 
 
 @login_required
@@ -911,10 +957,9 @@ def module_create_page(request):
                 module_name=module_name,
                 description=description,
                 project=project,
-                user=request.user
             )
 
-            module_count = Module.objects.filter(user=request.user).count()
+            module_count = Module.objects.filter(project__user=request.user).count()
 
             if module_count == 1:
                 wallet, _ = Coins.objects.get_or_create(user=request.user)
@@ -923,7 +968,7 @@ def module_create_page(request):
                 wallet.save()
 
         messages.success(request, "Module created successfully")
-        return redirect("list_module_page")
+        return redirect("module_list_page")
 
     projects = Project.objects.filter(user=request.user)
     return render(request, "add_module.html", {"projects": projects})
@@ -955,6 +1000,19 @@ def module_update_page(request, id):
         return redirect('module_list_page')
         
     return render(request, 'update_module.html', {'module': module, 'projects': projects})
+
+
+def delete_module(request, id):
+    module = get_object_or_404(Module, id=id)
+
+    if module.project and module.project.user != request.user:
+        messages.error(request, "You are not allowed to delete this module.")
+        return redirect(request.META.get('HTTP_REFERER'))
+
+    module.delete()
+    messages.success(request, "Module deleted successfully.")
+
+    return redirect(request.META.get('HTTP_REFERER'))
 
 
 
@@ -1051,6 +1109,19 @@ def header_update_page(request, id):
         return redirect('header_list_page')
         
     return render(request, 'update_header.html', {'header_obj': header_obj, 'projects': projects})
+
+
+def delete_header(request, id):
+    header = get_object_or_404(Header, id=id)
+
+    if header.project and header.project.user != request.user:
+        messages.error(request, "You are not allowed to delete this header.")
+        return redirect(request.META.get('HTTP_REFERER'))
+
+    header.delete()
+    messages.success(request, "Header deleted successfully.")
+
+    return redirect(request.META.get('HTTP_REFERER'))
 
 
 @login_required
@@ -1154,7 +1225,17 @@ def token_update_page(request, id):
     return render(request, 'update_token.html', {'token_obj': token_obj, 'projects': projects, 'token_types': token_types})
 
 
+def delete_token(request, id):
+    token = get_object_or_404(APIToken, id=id)
 
+    if token.project and token.project.user != request.user:
+        messages.error(request, "You are not allowed to delete this token.")
+        return redirect(request.META.get('HTTP_REFERER'))
+
+    token.delete()
+    messages.success(request, "API Token deleted successfully.")
+
+    return redirect(request.META.get('HTTP_REFERER'))
 
 
 

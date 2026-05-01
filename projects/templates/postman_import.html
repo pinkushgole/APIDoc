@@ -15,6 +15,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-8">
 
+                <!-- Form Card -->
                 <div class="card">
                     <div class="card-body">
 
@@ -24,18 +25,14 @@
                             <div class="row">
                                 <div class="col-md-12 mb-3">
                                     <label class="form-label">Postman Collection JSON File <span class="text-danger">*</span></label>
-                                    <input type="file"
-                                           name="postman_file"
-                                           class="form-control"
-                                           accept=".json"
-                                           required>
+                                    <input type="file" name="postman_file" id="postmanFileInput" class="form-control" accept=".json" required>
                                     <small class="text-muted">Upload a valid Postman Collection (v2.0 or v2.1) JSON file.</small>
                                 </div>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-12 mb-3">
-                                    <label class="form-label">Worksapce <span class="text-danger">*</span></label>
+                                    <label class="form-label">Workspace <span class="text-danger">*</span></label>
                                     <select name="work_space_id" class="form-control" required>
                                         <option value="" disabled selected>Select Workspace</option>
                                         {% for ws in workspaces %}
@@ -53,7 +50,6 @@
                                         <option value="Private">Private</option>
                                     </select>
                                 </div>
-
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Project Mode</label>
                                     <select name="project_mode" class="form-control">
@@ -64,35 +60,201 @@
                             </div>
 
                             <div class="d-flex justify-content-between mt-4">
-
-                                <a href="{% url 'list_project_page' %}"
-                                   class="btn btn-secondary">
-                                   Back
-                                </a>
-
-                                <button type="submit"
-                                        class="btn btn-primary">
-                                    Import Project
-                                </button>
-
+                                <a href="{% url 'list_project_page' %}" class="btn btn-secondary">Back</a>
+                                <button type="submit" class="btn btn-primary">Import Project</button>
                             </div>
 
                         </form>
 
                         {% if messages %}
-                            {% for message in messages %}
-                                <div class="alert alert-{{ message.tags }} mt-3">
-                                    {{ message }}
-                                </div>
-                            {% endfor %}
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} mt-3">{{ message }}</div>
+                        {% endfor %}
                         {% endif %}
 
                     </div>
                 </div>
 
-            </div>
-        </div>
-    </div>
+                <!-- JSON Preview Panel — inside same col-lg-8 so it aligns perfectly -->
+                <div id="jsonPreviewPanel" style="display:none;" class="mt-3">
+                    <div class="card shadow-sm border-warning rounded-4 overflow-hidden">
 
-</div>
+                        <!-- Header -->
+                        <div class="card-header bg-warning d-flex justify-content-between align-items-center px-3 py-2">
+                            <h6 class="mb-0 fw-bold text-dark">&#128203; Postman Collection Preview</h6>
+                            <button type="button" class="btn btn-sm btn-dark" id="toggleRawJson">Show Raw JSON</button>
+                        </div>
+
+                    <!-- Body -->
+                    <div class="card-body p-4" style="max-height:520px; overflow-y:auto;">
+
+                        <!-- Parsed View -->
+                        <div id="parsedPreview">
+
+                            <div class="text-center mb-3">
+                                <h5 class="fw-bold text-primary" id="previewProjectName"></h5>
+                                <p class="text-muted small mb-2" id="previewDescription"></p>
+                                <span class="badge bg-dark" id="previewSchema"></span>
+                            </div>
+
+                            <hr>
+
+                            <div id="previewModules" class="px-2"></div>
+
+                        </div>
+
+                        <!-- Raw JSON -->
+                        <div id="rawJsonView" style="display:none;">
+                            <pre id="rawJsonContent" class="bg-light p-3 rounded"
+                                style="font-size:12px; white-space:pre-wrap; word-break:break-word;">
+                    </pre>
+                        </div>
+
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="card-footer text-center small fw-semibold bg-light" id="previewStats"></div>
+
+                    </div><!-- /card -->
+                </div><!-- /jsonPreviewPanel -->
+
+            </div><!-- /col-lg-8 -->
+        </div><!-- /row -->
+    </div><!-- /main-content -->
+</div><!-- /nxl-content -->
+
+<script>
+    document.getElementById('postmanFileInput').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+
+        var reader = new FileReader();
+        reader.onload = function (event) {
+            try {
+                var data = JSON.parse(event.target.result);
+                renderPreview(data);
+                document.getElementById('jsonPreviewPanel').style.display = 'block';
+            } catch (err) {
+                document.getElementById('jsonPreviewPanel').style.display = 'none';
+                alert('Invalid JSON file. Please upload a valid Postman Collection.');
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    function renderPreview(data) {
+        var info = data.info || {};
+
+        document.getElementById('previewProjectName').textContent = 'Project: ' + (info.name || 'Unnamed Project');
+        document.getElementById('previewDescription').textContent = info.description || 'No description';
+        document.getElementById('previewSchema').textContent = info.schema ? info.schema.split('/').pop() : '';
+        document.getElementById('rawJsonContent').textContent = JSON.stringify(data, null, 2);
+
+        var modulesContainer = document.getElementById('previewModules');
+        modulesContainer.innerHTML = '';
+
+        var totalModules = 0;
+        var totalApis = 0;
+
+        function countApis(items) {
+            var c = 0;
+            (items || []).forEach(function (i) {
+                if (i.item) c += countApis(i.item);
+                else if (i.request) c++;
+            });
+            return c;
+        }
+
+        function methodBadgesHtml(items) {
+            var methods = {};
+            function traverse(items) {
+                (items || []).forEach(function (i) {
+                    if (i.item) traverse(i.item);
+                    else if (i.request) {
+                        var m = (i.request.method || 'GET').toUpperCase();
+                        methods[m] = (methods[m] || 0) + 1;
+                    }
+                });
+            }
+            traverse(items);
+            var colors = { GET: 'success', POST: 'primary', PUT: 'warning', PATCH: 'info', DELETE: 'danger' };
+            return Object.entries(methods).map(function (kv) {
+                return '<span class="badge bg-' + (colors[kv[0]] || 'secondary') + ' me-1">' + kv[0] + ' ' + kv[1] + '</span>';
+            }).join('');
+        }
+
+        function buildApiRow(item) {
+            var req = item.request || {};
+            var method = (req.method || 'GET').toUpperCase();
+            var rawUrl = typeof req.url === 'string' ? req.url : (req.url && req.url.raw ? req.url.raw : '');
+            var colors = { GET: 'success', POST: 'primary', PUT: 'warning', PATCH: 'info', DELETE: 'danger' };
+            var color = colors[method] || 'secondary';
+            var div = document.createElement('div');
+            div.className = 'd-flex align-items-center gap-2 py-1 border-bottom';
+            div.innerHTML =
+                '<span class="badge bg-' + color + '" style="min-width:62px;text-align:center;">' + method + '</span>' +
+                '<span class="small fw-semibold">' + (item.name || 'Unnamed') + '</span>' +
+                '<span class="text-muted small text-truncate" style="max-width:280px;" title="' + rawUrl + '">' + rawUrl + '</span>';
+            return div;
+        }
+
+        function renderApis(items, container) {
+            (items || []).forEach(function (item) {
+                if (item.item) renderApis(item.item, container);
+                else if (item.request) { totalApis++; container.appendChild(buildApiRow(item)); }
+            });
+        }
+
+        function processItems(items) {
+            (items || []).forEach(function (item) {
+                if (item.item) {
+                    totalModules++;
+                    var apiCount = countApis(item.item);
+                    var badges = methodBadgesHtml(item.item);
+
+                    var moduleWrapper = document.createElement('div');
+                    moduleWrapper.className = 'mb-4';
+
+                    var header = document.createElement('div');
+                    header.className = 'd-flex align-items-center gap-2 mb-2';
+                    header.innerHTML =
+                        '<span style="font-weight:600;">&#128193; ' + (item.name || 'Unnamed Module') + '</span>' +
+                        '<span class="badge bg-info">' + apiCount + ' APIs</span>' +
+                        badges;
+
+                    var apisDiv = document.createElement('div');
+                    apisDiv.className = 'ms-3';
+                    renderApis(item.item, apisDiv);
+
+                    moduleWrapper.appendChild(header);
+                    moduleWrapper.appendChild(apisDiv);
+                    modulesContainer.appendChild(moduleWrapper);
+                } else if (item.request) {
+                    totalApis++;
+                    modulesContainer.appendChild(buildApiRow(item));
+                }
+            });
+        }
+
+        processItems(data.item || []);
+
+        document.getElementById('previewStats').textContent =
+            totalModules + ' Module(s)   |   ' + totalApis + ' API Endpoint(s)';
+    }
+
+    document.getElementById('toggleRawJson').addEventListener('click', function () {
+        var raw = document.getElementById('rawJsonView');
+        var parsed = document.getElementById('parsedPreview');
+        if (raw.style.display === 'none') {
+            raw.style.display = 'block';
+            parsed.style.display = 'none';
+            this.textContent = 'Show Parsed View';
+        } else {
+            raw.style.display = 'none';
+            parsed.style.display = 'block';
+            this.textContent = 'Show Raw JSON';
+        }
+    });
+</script>
+
 {% endblock %}
